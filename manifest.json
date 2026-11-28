@@ -1,0 +1,16 @@
+{
+  "name": "Hanoi Sushi — Cierre de Caja",
+  "short_name": "Hanoi Cierre",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F6F7F8",
+  "theme_color": "#008F86",
+  "icons": [
+    {
+      "src": "./logo_hanoi.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
