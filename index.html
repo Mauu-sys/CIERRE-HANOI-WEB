@@ -696,48 +696,60 @@
     const pdfBlob = doc.output('blob');
     const pdfBase64 = doc.output('datauristring').split(',')[1];
 
-    // 2. Respaldo automático en Google Drive y Google Sheets
+    // 2. Respaldo automático en Google Drive y Sheets EN SEGUNDO PLANO (sin bloquear WhatsApp)
     if (WEBHOOK_URL.startsWith("https://script.google.com/")) {
-      try {
-        await fetch(WEBHOOK_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            fileName, pdfBase64,
-            fecha: s.fecha, diaSemana: s.diaSemana, sucursal: s.sucursal, turno: s.turno,
-            ordenes: s.totalOrdenes, ventaDelDia: s.totalVentaDelDia,
-            mercadoPago: s.mercadoPago, getnetTotem: s.getnetTotem, colacion: s.colacion,
-            pedidosYa: s.pedidosYa, efectivoRealCaja: s.efectivoRealCaja,
-            totalMediosPago: s.totalMediosPago, totalComprasPagos: s.totalComprasPagos,
-            totalPropinas: s.totalPropinas, montoInicialCaja: s.montoInicialCaja,
-            cuadratura: s.cuadratura, diferencia: s.diferencia,
-            saldoEfectivoQueda: s.saldoEfectivoQueda, efectivoFinalSobre: s.efectivoFinalSobre,
-            explicacionDiferencia: s.explicacionDiferencia, responsable: s.responsable
-          })
-        });
-        showToast(`Guardado en Drive y Sheets (${s.sucursal})`);
-      } catch (e) {
-        showToast("PDF generado (revisa conexión para Drive)");
-      }
-    } else {
-      showToast("PDF generado (falta pegar URL de Apps Script)");
+      fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          fileName, pdfBase64,
+          fecha: s.fecha, diaSemana: s.diaSemana, sucursal: s.sucursal, turno: s.turno,
+          ordenes: s.totalOrdenes, ventaDelDia: s.totalVentaDelDia,
+          mercadoPago: s.mercadoPago, getnetTotem: s.getnetTotem, colacion: s.colacion,
+          pedidosYa: s.pedidosYa, efectivoRealCaja: s.efectivoRealCaja,
+          totalMediosPago: s.totalMediosPago, totalComprasPagos: s.totalComprasPagos,
+          totalPropinas: s.totalPropinas, montoInicialCaja: s.montoInicialCaja,
+          cuadratura: s.cuadratura, diferencia: s.diferencia,
+          saldoEfectivoQueda: s.saldoEfectivoQueda, efectivoFinalSobre: s.efectivoFinalSobre,
+          explicacionDiferencia: s.explicacionDiferencia, responsable: s.responsable
+        })
+      })
+      .then(() => showToast(`Guardado en Drive y Sheets (${s.sucursal})`))
+      .catch(() => showToast("Error de conexión al respaldar en Drive"));
     }
 
-    // 3. Compartir directo (iOS/Android) o descargar PDF (PC)
+    // 3. Abrir compartir PDF inmediatamente (iOS y Android) o abrir WhatsApp directo como respaldo
     const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
-    if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-      try {
+    const textoResumen =
+      `*CIERRE DE CAJA — HANOI SUSHI*\n` +
+      `Sucursal: *${s.sucursal}* (${s.turno})\n` +
+      `Fecha: ${s.diaSemana} ${s.fecha}\n` +
+      `Venta Total: *${clp(s.totalVentaDelDia)}* (${fmt(s.totalOrdenes)} órd.)\n` +
+      `(A+B)-(C+D): ${clp(s.cuadratura)}\n` +
+      `Efectivo Sobre: *${clp(s.efectivoFinalSobre)}*\n` +
+      `Diferencia: *${signo}${clp(s.diferencia)}*\n` +
+      `Responsable: ${s.responsable}`;
+
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
         await navigator.share({
           files: [pdfFile],
           title: fileName,
-          text: `Cierre de caja Hanoi Sushi — ${s.sucursal} (${s.turno}) — ${s.diaSemana} ${s.fecha}`
+          text: textoResumen
         });
-      } catch (e) {}
-    } else {
-      doc.save(fileName);
+      } else {
+        // Respaldo si se abre desde un navegador limitado: abre WhatsApp directo con el resumen
+        window.location.href = "https://wa.me/?text=" + encodeURIComponent(textoResumen);
+      }
+    } catch (e) {
+      // Si el usuario canceló la ventana de compartir no hacemos nada; si fue otro error abrimos WhatsApp
+      if (e.name !== 'AbortError') {
+        window.location.href = "https://wa.me/?text=" + encodeURIComponent(textoResumen);
+      }
     }
 
-    btn.disabled = false; btn.textContent = "Generar PDF, Respaldar y Enviar";
+    btn.disabled = false;
+    btn.textContent = "Generar PDF y Enviar a WhatsApp";
   };
 
   // === AUTO-GUARDADO LOCAL ===
