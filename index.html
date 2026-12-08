@@ -140,7 +140,7 @@
     <img src="logo_hanoi.jpg" alt="Logo Hanoi Sushi" id="logoImg" />
     <div>
       <h1>HANOI SUSHI</h1>
-      <span>Cierre de Caja · v2.2</span>
+      <span>Cierre de Caja · v2.3</span>
     </div>
   </div>
   <button class="btn-icon" onclick="confirmarNuevo()">↻ Nuevo</button>
@@ -150,23 +150,13 @@
   <!-- 1. Datos Generales -->
   <section class="card">
     <h2 class="card-title">DATOS GENERALES</h2>
-    <div class="row">
-      <div class="field">
-        <label>Sucursal</label>
-        <select id="sucursal">
-          <option value="Mall Plaza Oeste">Mall Plaza Oeste</option>
-          <option value="Mall Plaza Norte">Mall Plaza Norte</option>
-          <option value="Restaurant Huechuraba">Restaurant Hanoi Huechuraba</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Turno</label>
-        <select id="turno">
-          <option value="Turno Completo">Turno Completo</option>
-          <option value="Turno AM">Turno AM</option>
-          <option value="Turno PM">Turno PM</option>
-        </select>
-      </div>
+    <div class="field">
+      <label>Sucursal</label>
+      <select id="sucursal">
+        <option value="Mall Plaza Oeste">Mall Plaza Oeste</option>
+        <option value="Mall Plaza Norte">Mall Plaza Norte</option>
+        <option value="Restaurant Huechuraba">Restaurant Hanoi Huechuraba</option>
+      </select>
     </div>
     <div class="row">
       <div class="field"><label>Día</label><input id="diaSemana" type="text" /></div>
@@ -197,7 +187,7 @@
     <div class="field mall-only"><label>Colación</label><div class="input-prefix"><span>$</span><input id="colacion" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
 
     <!-- Solo Restaurant Huechuraba -->
-    <div class="field rest-only hidden"><label>Transbank 3</label><div class="input-prefix"><span>$</span><input id="transbank3" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
+    <div class="field rest-only hidden"><label>Transbank</label><div class="input-prefix"><span>$</span><input id="transbank3" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
     <div class="field rest-only hidden"><label>Uber Eats</label><div class="input-prefix"><span>$</span><input id="uberEats" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
     <div class="field rest-only hidden"><label>Justo</label><div class="input-prefix"><span>$</span><input id="justo" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
 
@@ -300,8 +290,7 @@
 <div id="toast" class="toast"></div>
 
 <script>
-  // === CONFIGURACIÓN: Pega aquí tu URL de Google Apps Script (termina en /exec) ===
-  const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyQMvWkfeuKiGsybNP27rrqT1ugnzHEkXhn1Ue_xFeg4pKgS5s2eaHgn6gi8ttkwNqv/exec";
+  const WEBHOOK_URL = https://script.google.com/macros/s/AKfycbyQMvWkfeuKiGsybNP27rrqT1ugnzHEkXhn1Ue_xFeg4pKgS5s2eaHgn6gi8ttkwNqv/exec";
 
   const DENOMS = [20000, 10000, 5000, 2000, 1000, 500, 100, 50, 10];
   const STORAGE_KEY = "hanoi_cierre_web_v2";
@@ -385,7 +374,7 @@
     });
   });
 
-  ['turno','diaSemana','fecha','explicacionDiferencia','responsable'].forEach(id => {
+  ['diaSemana','fecha','explicacionDiferencia','responsable'].forEach(id => {
     document.getElementById(id).addEventListener('input', guardarBorrador);
     document.getElementById(id).addEventListener('change', guardarBorrador);
   });
@@ -469,7 +458,7 @@
       sucursal,
       sucursalVisible: nombreSucursalVisible(sucursal),
       esRest,
-      turno: document.getElementById('turno').value,
+      turno: "Turno Completo",
       diaSemana: document.getElementById('diaSemana').value.trim(),
       fecha: document.getElementById('fecha').value.trim(),
       ordenes, ordenesTotem, totalOrdenes,
@@ -607,7 +596,7 @@
     const signo = s.diferencia > 0 ? "+" : "";
     const colorDif = s.diferencia === 0 ? "var(--teal)" : "var(--error)";
     document.getElementById('resumenConfirmar').innerHTML = `
-      <div><strong>Sucursal:</strong> ${s.sucursalVisible} (${s.turno})</div>
+      <div><strong>Sucursal:</strong> ${s.sucursalVisible}</div>
       <div><strong>Órdenes Totales:</strong> ${fmt(s.totalOrdenes)}</div>
       <div><strong>Venta Total del Día:</strong> ${clp(s.totalVentaDelDia)}</div>
       <div><strong>(A + B) - (C + D):</strong> ${clp(s.cuadratura)}</div>
@@ -679,8 +668,8 @@
     doc.roundedRect(leftX, y, rightX - leftX, 20, 4, 4, 'F');
     doc.restoreGraphicsState();
     doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(255, 255, 255);
-    doc.text(`${s.sucursalVisible.toUpperCase()}  —  ${tipoLocal}`, leftX + 8, y + 13.5);
-    doc.text(s.turno.toUpperCase(), rightX - 8, y + 13.5, { align: 'right' });
+    doc.text(s.sucursalVisible.toUpperCase(), leftX + 8, y + 13.5);
+    doc.text(tipoLocal, rightX - 8, y + 13.5, { align: 'right' });
     y += 33;
 
     // Fecha y Órdenes
@@ -707,7 +696,7 @@
     if (s.esRest) {
       drawRow("Mercado Pago 1", clp(s.mercadoPago1));
       drawRow("Mercado Pago 2", clp(s.mercadoPago2));
-      drawRow("Transbank 3", clp(s.transbank3));
+      drawRow("Transbank", clp(s.transbank3));
       drawRow("Uber Eats", clp(s.uberEats));
       drawRow("Justo", clp(s.justo));
       drawRow("PedidosYa", clp(s.pedidosYa));
@@ -813,7 +802,7 @@
     const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
     const textoResumen =
       `*CIERRE DE CAJA — HANOI SUSHI*\n` +
-      `Sucursal: *${s.sucursalVisible}* (${s.turno})\n` +
+      `Sucursal: *${s.sucursalVisible}*\n` +
       `Fecha: ${s.diaSemana} ${s.fecha}\n` +
       `Venta Total: *${clp(s.totalVentaDelDia)}* (${fmt(s.totalOrdenes)} órd.)\n` +
       `(A+B)-(C+D): ${clp(s.cuadratura)}\n` +
@@ -845,7 +834,6 @@
   function guardarBorrador() {
     const data = {
       sucursal: document.getElementById('sucursal').value,
-      turno: document.getElementById('turno').value,
       diaSemana: document.getElementById('diaSemana').value,
       fecha: document.getElementById('fecha').value,
       ordenes: parseNum(document.getElementById('ordenes').value),
@@ -887,7 +875,6 @@
     try {
       const d = JSON.parse(raw);
       document.getElementById('sucursal').value = d.sucursal || "Mall Plaza Oeste";
-      document.getElementById('turno').value = d.turno || "Turno Completo";
       document.getElementById('diaSemana').value = d.diaSemana || hoy.dia;
       document.getElementById('fecha').value = d.fecha || hoy.fecha;
       setInputFormatted(document.getElementById('ordenes'), d.ordenes);
