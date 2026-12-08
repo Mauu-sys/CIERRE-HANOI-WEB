@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#008F86" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <style>
     :root {
       --teal: #008F86;
@@ -25,7 +25,8 @@
       --error: #B91C1C;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 44px; }
+    [hidden] { display: none !important; }
 
     header {
       position: sticky; top: 0; z-index: 20;
@@ -49,6 +50,7 @@
       padding: 16px; display: flex; flex-direction: column; gap: 12px;
     }
     .card-title { font-size: 12px; font-weight: 700; color: var(--teal); letter-spacing: 0.8px; margin: 0; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
 
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
@@ -77,7 +79,6 @@
     .subtotal strong { font-size: 15px; }
     .text-teal { color: var(--teal); }
     .text-error { color: var(--error); }
-    .hidden { display: none !important; }
 
     .btn-outline {
       width: 100%; padding: 11px; border-radius: 8px; border: 1px solid var(--purple);
@@ -99,14 +100,12 @@
     }
     .btn-primary:disabled { opacity: 0.6; cursor: wait; }
 
-    .error-msg { color: var(--error); font-size: 13px; font-weight: 600; display: none; padding: 0 4px; }
+    .error-msg { color: var(--error); font-size: 13px; font-weight: 600; padding: 0 4px; }
 
-    /* Modales */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50;
-      display: none; align-items: center; justify-content: center; padding: 16px;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 50;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
     }
-    .modal-backdrop.open { display: flex; }
     .modal {
       background: #FFF; width: 100%; max-width: 440px; border-radius: 14px;
       padding: 18px; max-height: 88vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
@@ -117,19 +116,21 @@
     .btn-ghost { background: transparent; border: none; color: var(--muted); padding: 9px 12px; font-weight: 600; cursor: pointer; }
     .btn-confirm { background: var(--teal); color: #FFF; border: none; border-radius: 8px; padding: 9px 16px; font-weight: 600; cursor: pointer; }
 
+    .denom-title { font-size: 11px; font-weight: 700; color: var(--purple); margin-top: 4px; }
     .denom-row { display: grid; grid-template-columns: 78px 76px 1fr; gap: 8px; align-items: center; }
     .denom-row input { padding: 7px 8px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 14px; text-align: center; }
     .denom-sub { text-align: right; font-size: 13.5px; font-weight: 600; color: var(--teal); }
 
     #sigCanvas {
       width: 100%; height: 190px; background: #FAFAFA; border: 1px solid #D1D5DB;
-      border-radius: 10px; touch-action: none; cursor: crosshair;
+      border-radius: 10px; touch-action: none; cursor: crosshair; display: block;
     }
 
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
       background: #1A1D1E; color: #FFF; padding: 10px 18px; border-radius: 999px;
-      font-size: 13px; z-index: 100; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      font-size: 13px; z-index: 100; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      max-width: 90vw; text-align: center;
     }
   </style>
 </head>
@@ -140,10 +141,10 @@
     <img src="logo_hanoi.jpg" alt="Logo Hanoi Sushi" id="logoImg" />
     <div>
       <h1>HANOI SUSHI</h1>
-      <span>Cierre de Caja · v2.3</span>
+      <span>Cierre de Caja · v3.0</span>
     </div>
   </div>
-  <button class="btn-icon" onclick="confirmarNuevo()">↻ Nuevo</button>
+  <button type="button" class="btn-icon" id="btnNuevo">↻ Nuevo</button>
 </header>
 
 <main>
@@ -151,7 +152,7 @@
   <section class="card">
     <h2 class="card-title">DATOS GENERALES</h2>
     <div class="field">
-      <label>Sucursal</label>
+      <label for="sucursal">Sucursal</label>
       <select id="sucursal">
         <option value="Mall Plaza Oeste">Mall Plaza Oeste</option>
         <option value="Mall Plaza Norte">Mall Plaza Norte</option>
@@ -159,66 +160,130 @@
       </select>
     </div>
     <div class="row">
-      <div class="field"><label>Día</label><input id="diaSemana" type="text" /></div>
-      <div class="field"><label>Fecha</label><input id="fecha" type="text" /></div>
+      <div class="field"><label for="diaSemana">Día</label><input id="diaSemana" type="text" /></div>
+      <div class="field"><label for="fecha">Fecha</label><input id="fecha" type="text" /></div>
     </div>
     <div class="row">
-      <div class="field"><label id="lblInputOrdenes">Órdenes Caja</label><input id="ordenes" class="num-input" inputmode="numeric" placeholder="0" /></div>
-      <div class="field"><label id="lblInputVenta">Venta Caja</label><div class="input-prefix"><span>$</span><input id="ventaDelDia" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
+      <div class="field">
+        <label for="ordenes" id="lblOrdenes">Órdenes Caja</label>
+        <input id="ordenes" class="num-input" inputmode="numeric" placeholder="0" />
+      </div>
+      <div class="field">
+        <label for="ventaDelDia" id="lblVenta">Venta Caja</label>
+        <div class="input-prefix"><span>$</span><input id="ventaDelDia" class="num-input" inputmode="numeric" placeholder="0" /></div>
+      </div>
     </div>
-    <div class="row mall-only">
-      <div class="field"><label>Órdenes Tótem</label><input id="ordenesTotem" class="num-input" inputmode="numeric" placeholder="0" /></div>
-      <div class="field"><label>Venta Tótem</label><div class="input-prefix"><span>$</span><input id="ventaTotem" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
+
+    <!-- Bloque Tótem (solo Mall) -->
+    <div id="bloqueTotemDatos" class="stack">
+      <div class="row">
+        <div class="field">
+          <label for="ordenesTotem">Órdenes Tótem</label>
+          <input id="ordenesTotem" class="num-input" inputmode="numeric" placeholder="0" />
+        </div>
+        <div class="field">
+          <label for="ventaTotem">Venta Tótem</label>
+          <div class="input-prefix"><span>$</span><input id="ventaTotem" class="num-input" inputmode="numeric" placeholder="0" /></div>
+        </div>
+      </div>
+      <div class="subtotal"><span>Total Órdenes</span><strong id="lblTotalOrdenes">0</strong></div>
     </div>
-    <div class="subtotal mall-only"><span>Total Órdenes</span><strong id="lblTotalOrdenes">0</strong></div>
+
     <div class="subtotal"><span>Venta Total del Día</span><strong id="lblTotalVenta" class="text-teal">$0</strong></div>
   </section>
 
-  <!-- 2. Medios de Pago (dinámico según Mall o Restaurant) -->
+  <!-- 2. Medios de Pago -->
   <section class="card">
     <h2 class="card-title">MEDIOS DE PAGO</h2>
 
-    <!-- Comunes: Mercado Pago 1 y 2 -->
-    <div class="field"><label>Mercado Pago 1</label><div class="input-prefix"><span>$</span><input id="mercadoPago1" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
-    <div class="field"><label>Mercado Pago 2</label><div class="input-prefix"><span>$</span><input id="mercadoPago2" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
+    <div class="field">
+      <label for="mercadoPago1">Mercado Pago 1</label>
+      <div class="input-prefix"><span>$</span><input id="mercadoPago1" class="num-input" inputmode="numeric" placeholder="0" /></div>
+    </div>
+    <div class="field">
+      <label for="mercadoPago2">Mercado Pago 2</label>
+      <div class="input-prefix"><span>$</span><input id="mercadoPago2" class="num-input" inputmode="numeric" placeholder="0" /></div>
+    </div>
 
     <!-- Solo Mall -->
-    <div class="field mall-only"><label>GETNET (Tótem)</label><div class="input-prefix"><span>$</span><input id="getnetTotem" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
-    <div class="field mall-only"><label>Colación</label><div class="input-prefix"><span>$</span><input id="colacion" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
+    <div id="bloqueMediosMall" class="stack">
+      <div class="field">
+        <label for="getnetTotem">GETNET (Tótem)</label>
+        <div class="input-prefix"><span>$</span><input id="getnetTotem" class="num-input" inputmode="numeric" placeholder="0" /></div>
+      </div>
+      <div class="field">
+        <label for="colacion">Colación</label>
+        <div class="input-prefix"><span>$</span><input id="colacion" class="num-input" inputmode="numeric" placeholder="0" /></div>
+      </div>
+    </div>
 
-    <!-- Solo Restaurant Huechuraba -->
-    <div class="field rest-only hidden"><label>Transbank</label><div class="input-prefix"><span>$</span><input id="transbank3" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
-    <div class="field rest-only hidden"><label>Uber Eats</label><div class="input-prefix"><span>$</span><input id="uberEats" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
-    <div class="field rest-only hidden"><label>Justo</label><div class="input-prefix"><span>$</span><input id="justo" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
+    <!-- Solo Restaurant (antes de PedidosYa) -->
+    <div id="bloqueRestTop" class="stack" hidden>
+      <div class="field">
+        <label for="transbank">Transbank</label>
+        <div class="input-prefix"><span>$</span><input id="transbank" class="num-input" inputmode="numeric" placeholder="0" /></div>
+      </div>
+      <div class="field">
+        <label for="uberEats">Uber Eats</label>
+        <div class="input-prefix"><span>$</span><input id="uberEats" class="num-input" inputmode="numeric" placeholder="0" /></div>
+      </div>
+      <div class="field">
+        <label for="justo">Justo</label>
+        <div class="input-prefix"><span>$</span><input id="justo" class="num-input" inputmode="numeric" placeholder="0" /></div>
+      </div>
+    </div>
 
-    <!-- Común: PedidosYa -->
-    <div class="field"><label>PedidosYa</label><div class="input-prefix"><span>$</span><input id="pedidosYa" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
+    <!-- Común -->
+    <div class="field">
+      <label for="pedidosYa">PedidosYa</label>
+      <div class="input-prefix"><span>$</span><input id="pedidosYa" class="num-input" inputmode="numeric" placeholder="0" /></div>
+    </div>
 
-    <!-- Solo Restaurant Huechuraba -->
-    <div class="field rest-only hidden"><label>Amipass</label><div class="input-prefix"><span>$</span><input id="amipass" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
-    <div class="field rest-only hidden"><label>Transferencia</label><div class="input-prefix"><span>$</span><input id="transferencia" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
+    <!-- Solo Restaurant (después de PedidosYa) -->
+    <div id="bloqueRestBottom" class="stack" hidden>
+      <div class="field">
+        <label for="amipass">Amipass</label>
+        <div class="input-prefix"><span>$</span><input id="amipass" class="num-input" inputmode="numeric" placeholder="0" /></div>
+      </div>
+      <div class="field">
+        <label for="transferencia">Transferencia</label>
+        <div class="input-prefix"><span>$</span><input id="transferencia" class="num-input" inputmode="numeric" placeholder="0" /></div>
+      </div>
+    </div>
 
     <!-- Común: Efectivo -->
-    <div class="field"><label>Efectivo Real en Caja al Cierre</label><div class="input-prefix"><span>$</span><input id="efectivoRealCaja" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
-    <button class="btn-outline" onclick="abrirArqueo()">Contar monedas y billetes</button>
+    <div class="field">
+      <label for="efectivoRealCaja">Efectivo Real en Caja al Cierre</label>
+      <div class="input-prefix"><span>$</span><input id="efectivoRealCaja" class="num-input" inputmode="numeric" placeholder="0" /></div>
+    </div>
+    <button type="button" class="btn-outline" id="btnArqueo">Contar monedas y billetes</button>
     <div class="subtotal"><span>(A) Total Medios de Pago</span><strong id="lblTotalMedios">$0</strong></div>
   </section>
 
   <!-- 3. Compras y Pagos -->
   <section class="card">
     <h2 class="card-title">COMPRAS Y PAGOS</h2>
-    <div id="listaGastos" style="display:flex; flex-direction:column; gap:10px;"></div>
-    <button class="btn-add" onclick="agregarGasto()">+ Agregar gasto</button>
-    <div class="subtotal"><span>(B) Total Compras & Pagos</span><strong id="lblTotalCompras">$0</strong></div>
+    <div id="listaGastos" class="stack"></div>
+    <button type="button" class="btn-add" id="btnAgregarGasto">+ Agregar gasto</button>
+    <div class="subtotal"><span>(B) Total Compras &amp; Pagos</span><strong id="lblTotalCompras">$0</strong></div>
   </section>
 
   <!-- 4. Propinas -->
   <section class="card">
     <h2 class="card-title">PROPINAS</h2>
     <div class="row-3">
-      <div class="field"><label>MP</label><div class="input-prefix"><span>$</span><input id="propinaMp" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
-      <div class="field"><label id="lblPropinaCentro">Tótem</label><div class="input-prefix"><span>$</span><input id="propinaTotem" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
-      <div class="field"><label>Efectivo</label><div class="input-prefix"><span>$</span><input id="propinaEfectivo" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
+      <div class="field">
+        <label for="propinaMp">MP</label>
+        <div class="input-prefix"><span>$</span><input id="propinaMp" class="num-input" inputmode="numeric" placeholder="0" /></div>
+      </div>
+      <div class="field">
+        <label for="propinaTotem" id="lblPropinaCentro">Tótem</label>
+        <div class="input-prefix"><span>$</span><input id="propinaTotem" class="num-input" inputmode="numeric" placeholder="0" /></div>
+      </div>
+      <div class="field">
+        <label for="propinaEfectivo">Efectivo</label>
+        <div class="input-prefix"><span>$</span><input id="propinaEfectivo" class="num-input" inputmode="numeric" placeholder="0" /></div>
+      </div>
     </div>
     <div class="subtotal"><span>(C) Total Propinas</span><strong id="lblTotalPropinas">$0</strong></div>
   </section>
@@ -226,8 +291,14 @@
   <!-- 5. Cuadratura -->
   <section class="card">
     <h2 class="card-title">CUADRATURA</h2>
-    <div class="field"><label>(D) Monto Inicial de Caja</label><div class="input-prefix"><span>$</span><input id="montoInicialCaja" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
-    <div class="field"><label>Efectivo Final Sobre</label><div class="input-prefix"><span>$</span><input id="efectivoFinalSobre" class="num-input" inputmode="numeric" placeholder="0" /></div></div>
+    <div class="field">
+      <label for="montoInicialCaja">(D) Monto Inicial de Caja</label>
+      <div class="input-prefix"><span>$</span><input id="montoInicialCaja" class="num-input" inputmode="numeric" placeholder="0" /></div>
+    </div>
+    <div class="field">
+      <label for="efectivoFinalSobre">Efectivo Final Sobre</label>
+      <div class="input-prefix"><span>$</span><input id="efectivoFinalSobre" class="num-input" inputmode="numeric" placeholder="0" /></div>
+    </div>
     <hr style="border:none; border-top:1px solid var(--border); margin:2px 0;" />
     <div class="subtotal"><span>(A + B) - (C + D)</span><strong id="lblCuadratura">$0</strong></div>
     <div class="subtotal"><span>Saldo Efectivo en Caja</span><strong id="lblSaldoCaja">$0</strong></div>
@@ -237,219 +308,178 @@
   <!-- 6. Cierre y Firma -->
   <section class="card">
     <h2 class="card-title">CIERRE Y FIRMA</h2>
-    <div class="field"><label>Explicación / Observaciones (opcional)</label><input id="explicacionDiferencia" type="text" placeholder="Opcional" /></div>
-    <div class="field"><label>Responsable de Cierre (obligatorio)</label><input id="responsable" type="text" placeholder="Nombre del responsable" /></div>
-    <button id="btnFirma" class="btn-outline" onclick="abrirFirma()">Firmar cierre en pantalla</button>
+    <div class="field">
+      <label for="explicacionDiferencia">Explicación / Observaciones (opcional)</label>
+      <input id="explicacionDiferencia" type="text" placeholder="Opcional" />
+    </div>
+    <div class="field">
+      <label for="responsable">Responsable de Cierre (obligatorio)</label>
+      <input id="responsable" type="text" placeholder="Nombre del responsable" />
+    </div>
+    <button type="button" id="btnFirma" class="btn-outline">Firmar cierre en pantalla</button>
   </section>
 
-  <div id="errorMsg" class="error-msg"></div>
-  <button id="btnEnviar" class="btn-primary" onclick="validarYConfirmar()">Generar PDF y Enviar a WhatsApp</button>
+  <div id="errorMsg" class="error-msg" hidden></div>
+  <button type="button" id="btnEnviar" class="btn-primary">Generar PDF y Enviar a WhatsApp</button>
 </main>
 
 <!-- Modal Arqueo -->
-<div id="modalArqueo" class="modal-backdrop">
+<div id="modalArqueo" class="modal-backdrop" hidden>
   <div class="modal">
     <h2>Arqueo de Efectivo</h2>
     <p class="modal-sub">Ingresa la cantidad de cada denominación</p>
-    <div id="arqueoBody" style="display:flex; flex-direction:column; gap:8px;"></div>
+    <div id="arqueoBody" class="stack" style="gap:8px;"></div>
     <div class="subtotal"><span>Total Contado</span><strong id="lblTotalArqueo" class="text-teal">$0</strong></div>
     <div class="modal-actions">
-      <button class="btn-ghost" onclick="limpiarArqueo()">Limpiar</button>
-      <button class="btn-ghost" onclick="cerrarModal('modalArqueo')">Cancelar</button>
-      <button class="btn-confirm" onclick="aplicarArqueo()">Aplicar</button>
+      <button type="button" class="btn-ghost" id="btnArqueoLimpiar">Limpiar</button>
+      <button type="button" class="btn-ghost" id="btnArqueoCancelar">Cancelar</button>
+      <button type="button" class="btn-confirm" id="btnArqueoAplicar">Aplicar</button>
     </div>
   </div>
 </div>
 
 <!-- Modal Firma -->
-<div id="modalFirma" class="modal-backdrop">
+<div id="modalFirma" class="modal-backdrop" hidden>
   <div class="modal">
     <h2>Firma del Responsable</h2>
     <p class="modal-sub">Dibuja tu firma dentro del recuadro</p>
     <canvas id="sigCanvas" width="400" height="190"></canvas>
     <div class="modal-actions">
-      <button class="btn-ghost" onclick="limpiarFirma()">Borrar</button>
-      <button class="btn-ghost" onclick="cerrarModal('modalFirma')">Cancelar</button>
-      <button class="btn-confirm" onclick="guardarFirma()">Guardar Firma</button>
+      <button type="button" class="btn-ghost" id="btnFirmaBorrar">Borrar</button>
+      <button type="button" class="btn-ghost" id="btnFirmaCancelar">Cancelar</button>
+      <button type="button" class="btn-confirm" id="btnFirmaGuardar">Guardar Firma</button>
     </div>
   </div>
 </div>
 
 <!-- Modal Confirmación -->
-<div id="modalConfirmar" class="modal-backdrop">
+<div id="modalConfirmar" class="modal-backdrop" hidden>
   <div class="modal">
     <h2>Confirmar Cierre de Caja</h2>
     <div id="resumenConfirmar" style="font-size:14px; line-height:1.65;"></div>
     <div class="modal-actions">
-      <button class="btn-ghost" onclick="cerrarModal('modalConfirmar')">Revisar</button>
-      <button class="btn-confirm" onclick="ejecutarCierre()">Generar y Enviar</button>
+      <button type="button" class="btn-ghost" id="btnConfirmarRevisar">Revisar</button>
+      <button type="button" class="btn-confirm" id="btnConfirmarEnviar">Generar y Enviar</button>
     </div>
   </div>
 </div>
 
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" hidden></div>
 
 <script>
-  // === CONFIGURACIÓN: Pega aquí tu URL de Google Apps Script (termina en /exec) ===
+(() => {
+  "use strict";
+
+  // === PEGA AQUÍ TU URL DE GOOGLE APPS SCRIPT (termina en /exec) ===
   const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyQMvWkfeuKiGsybNP27rrqT1ugnzHEkXhn1Ue_xFeg4pKgS5s2eaHgn6gi8ttkwNqv/exec";
 
+  const STORAGE_KEY = "hanoi_cierre_web_v3";
   const DENOMS = [20000, 10000, 5000, 2000, 1000, 500, 100, 50, 10];
-  const STORAGE_KEY = "hanoi_cierre_web_v2";
+  const NUM_IDS = [
+    "ordenes", "ventaDelDia", "ordenesTotem", "ventaTotem",
+    "mercadoPago1", "mercadoPago2", "getnetTotem", "colacion",
+    "transbank", "uberEats", "justo", "pedidosYa", "amipass", "transferencia",
+    "efectivoRealCaja", "propinaMp", "propinaTotem", "propinaEfectivo",
+    "montoInicialCaja", "efectivoFinalSobre"
+  ];
+  const TEXT_IDS = ["diaSemana", "fecha", "explicacionDiferencia", "responsable"];
 
-  let arqueo = Object.fromEntries(DENOMS.map(d => [d, 0]));
+  const $ = (id) => document.getElementById(id);
+  const parseNum = (val) => parseInt(String(val || "").replace(/\D/g, ""), 10) || 0;
+  const fmt = (n) => Number(n || 0).toLocaleString("es-CL");
+  const clp = (n) => "$" + fmt(n);
+
+  let arqueo = {};
+  DENOMS.forEach((d) => { arqueo[d] = 0; });
   let gastos = [{ concepto: "", monto: 0 }];
   let firmaDataUrl = "";
   let logoBase64 = "";
+  let toastTimer = null;
 
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  // Helpers de UI
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 3500);
   }
 
-  window.addEventListener('load', () => {
-    const img = document.getElementById('logoImg');
-    const convertLogo = () => {
-      try {
-        const c = document.createElement('canvas');
-        c.width = img.naturalWidth || 512;
-        c.height = img.naturalHeight || 512;
-        c.getContext('2d').drawImage(img, 0, 0);
-        logoBase64 = c.toDataURL('image/jpeg', 0.9);
-      } catch (e) {}
-    };
-    if (img.complete) convertLogo(); else img.onload = convertLogo;
-  });
-
-  const fmt = (n) => Number(n || 0).toLocaleString('es-CL');
-  const clp = (n) => "$" + fmt(n);
-  const parseNum = (str) => parseInt(String(str || "").replace(/\D/g, ""), 10) || 0;
-
-  function setInputFormatted(el, val) {
+  function setNumInput(id, val) {
+    const el = $(id);
     if (el) el.value = val > 0 ? fmt(val) : "";
   }
 
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.style.display = 'block';
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3500);
+  function getNum(id) {
+    const el = $(id);
+    return el ? parseNum(el.value) : 0;
   }
 
-  function fechaHoyCl() {
+  function getHoyChile() {
     const now = new Date();
-    const dd = String(now.getDate()).padStart(2, '0');
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, "0");
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
     const yyyy = now.getFullYear();
-    const dias = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+    const dias = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
     return { fecha: `${dd}/${mm}/${yyyy}`, dia: dias[now.getDay()] };
   }
 
-  function esSucursalRestaurant(val) {
-    return val === "Restaurant Huechuraba";
+  function esRestaurant(val) {
+    return val === "Restaurant Huechuraba" || String(val || "").toLowerCase().includes("restaurant");
   }
 
-  function nombreSucursalVisible(val) {
-    return val === "Restaurant Huechuraba" ? "Restaurant Hanoi Huechuraba" : val;
+  function nombreVisible(val) {
+    return esRestaurant(val) ? "Restaurant Hanoi Huechuraba" : val;
   }
 
-  function actualizarCamposPorSucursal() {
-    const esRest = esSucursalRestaurant(document.getElementById('sucursal').value);
-    document.querySelectorAll('.mall-only').forEach(el => el.classList.toggle('hidden', esRest));
-    document.querySelectorAll('.rest-only').forEach(el => el.classList.toggle('hidden', !esRest));
+  function actualizarVistaSucursal() {
+    const isRest = esRestaurant($("sucursal").value);
 
-    document.getElementById('lblInputOrdenes').textContent = esRest ? "Órdenes" : "Órdenes Caja";
-    document.getElementById('lblInputVenta').textContent = esRest ? "Venta del Día" : "Venta Caja";
-    document.getElementById('lblPropinaCentro').textContent = esRest ? "Transbank" : "Tótem";
+    $("bloqueTotemDatos").hidden = isRest;
+    $("bloqueMediosMall").hidden = isRest;
+    $("bloqueRestTop").hidden = !isRest;
+    $("bloqueRestBottom").hidden = !isRest;
+
+    $("lblOrdenes").textContent = isRest ? "Órdenes" : "Órdenes Caja";
+    $("lblVenta").textContent = isRest ? "Venta del Día" : "Venta Caja";
+    $("lblPropinaCentro").textContent = isRest ? "Transbank" : "Tótem";
   }
 
-  document.getElementById('sucursal').addEventListener('change', () => {
-    actualizarCamposPorSucursal();
-    recalcular();
-  });
-
-  document.querySelectorAll('.num-input').forEach(el => {
-    el.addEventListener('input', () => {
-      const val = parseNum(el.value);
-      el.value = val > 0 ? fmt(val) : "";
-      recalcular();
-    });
-  });
-
-  ['diaSemana','fecha','explicacionDiferencia','responsable'].forEach(id => {
-    document.getElementById(id).addEventListener('input', guardarBorrador);
-    document.getElementById(id).addEventListener('change', guardarBorrador);
-  });
-
-  // === GASTOS DINÁMICOS ===
-  function renderGastos() {
-    const cont = document.getElementById('listaGastos');
-    cont.innerHTML = "";
-    gastos.forEach((g, idx) => {
-      const div = document.createElement('div');
-      div.className = 'row-gasto';
-      div.innerHTML = `
-        <div class="field">
-          <label>Concepto</label>
-          <input type="text" value="${g.concepto.replace(/"/g, '&quot;')}" placeholder="Ej: Aceite" oninput="gastos[${idx}].concepto=this.value; guardarBorrador();" />
-        </div>
-        <div class="field">
-          <label>Monto</label>
-          <div class="input-prefix"><span>$</span>
-            <input inputmode="numeric" value="${g.monto > 0 ? fmt(g.monto) : ''}" placeholder="0" oninput="actualizarMontoGasto(${idx}, this)" />
-          </div>
-        </div>
-        <button class="btn-del" onclick="eliminarGasto(${idx})" title="Eliminar">✕</button>
-      `;
-      cont.appendChild(div);
-    });
-  }
-
-  window.actualizarMontoGasto = (idx, el) => {
-    const v = parseNum(el.value);
-    gastos[idx].monto = v;
-    el.value = v > 0 ? fmt(v) : "";
-    recalcular();
-  };
-  window.agregarGasto = () => { gastos.push({ concepto: "", monto: 0 }); renderGastos(); guardarBorrador(); };
-  window.eliminarGasto = (idx) => { gastos.splice(idx, 1); if (gastos.length === 0) gastos.push({ concepto: "", monto: 0 }); renderGastos(); recalcular(); };
-
-  // === CÁLCULOS EN VIVO ===
+  // Estado y cálculos
   function obtenerEstado() {
-    const sucursal = document.getElementById('sucursal').value;
-    const esRest = esSucursalRestaurant(sucursal);
+    const sucursal = $("sucursal").value;
+    const isRest = esRestaurant(sucursal);
 
-    const ordenes = parseNum(document.getElementById('ordenes').value);
-    const ordenesTotem = esRest ? 0 : parseNum(document.getElementById('ordenesTotem').value);
-    const ventaDelDia = parseNum(document.getElementById('ventaDelDia').value);
-    const ventaTotem = esRest ? 0 : parseNum(document.getElementById('ventaTotem').value);
+    const ordenes = getNum("ordenes");
+    const ordenesTotem = isRest ? 0 : getNum("ordenesTotem");
+    const ventaDelDia = getNum("ventaDelDia");
+    const ventaTotem = isRest ? 0 : getNum("ventaTotem");
 
-    const mercadoPago1 = parseNum(document.getElementById('mercadoPago1').value);
-    const mercadoPago2 = parseNum(document.getElementById('mercadoPago2').value);
-    const getnetTotem = esRest ? 0 : parseNum(document.getElementById('getnetTotem').value);
-    const colacion = esRest ? 0 : parseNum(document.getElementById('colacion').value);
+    const mercadoPago1 = getNum("mercadoPago1");
+    const mercadoPago2 = getNum("mercadoPago2");
+    const getnetTotem = isRest ? 0 : getNum("getnetTotem");
+    const colacion = isRest ? 0 : getNum("colacion");
+    const transbank = isRest ? getNum("transbank") : 0;
+    const uberEats = isRest ? getNum("uberEats") : 0;
+    const justo = isRest ? getNum("justo") : 0;
+    const pedidosYa = getNum("pedidosYa");
+    const amipass = isRest ? getNum("amipass") : 0;
+    const transferencia = isRest ? getNum("transferencia") : 0;
+    const efectivoRealCaja = getNum("efectivoRealCaja");
 
-    const transbank3 = esRest ? parseNum(document.getElementById('transbank3').value) : 0;
-    const uberEats = esRest ? parseNum(document.getElementById('uberEats').value) : 0;
-    const justo = esRest ? parseNum(document.getElementById('justo').value) : 0;
-    const amipass = esRest ? parseNum(document.getElementById('amipass').value) : 0;
-    const transferencia = esRest ? parseNum(document.getElementById('transferencia').value) : 0;
-
-    const pedidosYa = parseNum(document.getElementById('pedidosYa').value);
-    const efectivoRealCaja = parseNum(document.getElementById('efectivoRealCaja').value);
-
-    const propinaMp = parseNum(document.getElementById('propinaMp').value);
-    const propinaTotem = parseNum(document.getElementById('propinaTotem').value);
-    const propinaEfectivo = parseNum(document.getElementById('propinaEfectivo').value);
-    const montoInicialCaja = parseNum(document.getElementById('montoInicialCaja').value);
-    const efectivoFinalSobre = parseNum(document.getElementById('efectivoFinalSobre').value);
+    const propinaMp = getNum("propinaMp");
+    const propinaTotem = getNum("propinaTotem");
+    const propinaEfectivo = getNum("propinaEfectivo");
+    const montoInicialCaja = getNum("montoInicialCaja");
+    const efectivoFinalSobre = getNum("efectivoFinalSobre");
 
     const totalOrdenes = ordenes + ordenesTotem;
     const totalVentaDelDia = ventaDelDia + ventaTotem;
-    const totalMediosPago = esRest
-      ? (mercadoPago1 + mercadoPago2 + transbank3 + uberEats + justo + pedidosYa + amipass + transferencia + efectivoRealCaja)
+    const totalMediosPago = isRest
+      ? (mercadoPago1 + mercadoPago2 + transbank + uberEats + justo + pedidosYa + amipass + transferencia + efectivoRealCaja)
       : (mercadoPago1 + mercadoPago2 + getnetTotem + colacion + pedidosYa + efectivoRealCaja);
 
-    const totalComprasPagos = gastos.reduce((s, g) => s + (g.monto || 0), 0);
+    const totalComprasPagos = gastos.reduce((acc, g) => acc + (parseInt(g.monto, 10) || 0), 0);
     const totalPropinas = propinaMp + propinaTotem + propinaEfectivo;
     const cuadratura = (totalMediosPago + totalComprasPagos) - (totalPropinas + montoInicialCaja);
     const diferencia = cuadratura - totalVentaDelDia;
@@ -457,36 +487,34 @@
 
     return {
       sucursal,
-      sucursalVisible: nombreSucursalVisible(sucursal),
-      esRest,
+      sucursalVisible: nombreVisible(sucursal),
+      isRest,
       turno: "Turno Completo",
-      diaSemana: document.getElementById('diaSemana').value.trim(),
-      fecha: document.getElementById('fecha').value.trim(),
+      diaSemana: $("diaSemana").value.trim(),
+      fecha: $("fecha").value.trim(),
       ordenes, ordenesTotem, totalOrdenes,
       ventaDelDia, ventaTotem, totalVentaDelDia,
-      mercadoPago1, mercadoPago2,
-      getnetTotem, colacion,
-      transbank3, uberEats, justo, amipass, transferencia,
-      pedidosYa, efectivoRealCaja,
-      totalMediosPago, totalComprasPagos, totalPropinas,
+      mercadoPago1, mercadoPago2, getnetTotem, colacion,
+      transbank, uberEats, justo, pedidosYa, amipass, transferencia,
+      efectivoRealCaja, totalMediosPago, totalComprasPagos, totalPropinas,
       propinaMp, propinaTotem, propinaEfectivo,
       montoInicialCaja, efectivoFinalSobre, cuadratura, diferencia, saldoEfectivoQueda,
-      explicacionDiferencia: document.getElementById('explicacionDiferencia').value.trim(),
-      responsable: document.getElementById('responsable').value.trim()
+      explicacionDiferencia: $("explicacionDiferencia").value.trim(),
+      responsable: $("responsable").value.trim()
     };
   }
 
   function recalcular() {
     const s = obtenerEstado();
-    document.getElementById('lblTotalOrdenes').textContent = fmt(s.totalOrdenes);
-    document.getElementById('lblTotalVenta').textContent = clp(s.totalVentaDelDia);
-    document.getElementById('lblTotalMedios').textContent = clp(s.totalMediosPago);
-    document.getElementById('lblTotalCompras').textContent = clp(s.totalComprasPagos);
-    document.getElementById('lblTotalPropinas').textContent = clp(s.totalPropinas);
-    document.getElementById('lblCuadratura').textContent = clp(s.cuadratura);
-    document.getElementById('lblSaldoCaja').textContent = clp(s.saldoEfectivoQueda);
+    $("lblTotalOrdenes").textContent = fmt(s.totalOrdenes);
+    $("lblTotalVenta").textContent = clp(s.totalVentaDelDia);
+    $("lblTotalMedios").textContent = clp(s.totalMediosPago);
+    $("lblTotalCompras").textContent = clp(s.totalComprasPagos);
+    $("lblTotalPropinas").textContent = clp(s.totalPropinas);
+    $("lblCuadratura").textContent = clp(s.cuadratura);
+    $("lblSaldoCaja").textContent = clp(s.saldoEfectivoQueda);
 
-    const lblDif = document.getElementById('lblDiferencia');
+    const lblDif = $("lblDiferencia");
     const signo = s.diferencia > 0 ? "+" : "";
     lblDif.textContent = signo + clp(s.diferencia);
     lblDif.className = s.diferencia === 0 ? "text-teal" : "text-error";
@@ -494,109 +522,222 @@
     guardarBorrador();
   }
 
-  // === ARQUEO DE EFECTIVO ===
-  function abrirArqueo() {
-    const body = document.getElementById('arqueoBody');
-    body.innerHTML = `<div style="font-size:11px;font-weight:700;color:var(--purple);">BILLETES</div>`;
-    DENOMS.forEach(d => {
-      if (d === 500) body.innerHTML += `<div style="font-size:11px;font-weight:700;color:var(--purple);margin-top:6px;">MONEDAS</div>`;
-      const cant = arqueo[d] || 0;
-      body.innerHTML += `
-        <div class="denom-row">
-          <strong>${clp(d)}</strong>
-          <input id="arq_${d}" inputmode="numeric" value="${cant > 0 ? cant : ''}" placeholder="0" oninput="actualizarArqueo(${d}, this.value)" />
-          <span id="sub_${d}" class="denom-sub">${clp(d * cant)}</span>
-        </div>`;
+  // Gastos dinámicos (sin atributos inline)
+  function renderGastos() {
+    const cont = $("listaGastos");
+    cont.innerHTML = "";
+    gastos.forEach((g, idx) => {
+      const row = document.createElement("div");
+      row.className = "row-gasto";
+
+      const fConcepto = document.createElement("div");
+      fConcepto.className = "field";
+      const lConcepto = document.createElement("label");
+      lConcepto.textContent = "Concepto";
+      const iConcepto = document.createElement("input");
+      iConcepto.type = "text";
+      iConcepto.placeholder = "Ej: Aceite";
+      iConcepto.value = g.concepto || "";
+      iConcepto.addEventListener("input", () => {
+        gastos[idx].concepto = iConcepto.value;
+        guardarBorrador();
+      });
+      fConcepto.append(lConcepto, iConcepto);
+
+      const fMonto = document.createElement("div");
+      fMonto.className = "field";
+      const lMonto = document.createElement("label");
+      lMonto.textContent = "Monto";
+      const wrap = document.createElement("div");
+      wrap.className = "input-prefix";
+      const peso = document.createElement("span");
+      peso.textContent = "$";
+      const iMonto = document.createElement("input");
+      iMonto.setAttribute("inputmode", "numeric");
+      iMonto.placeholder = "0";
+      iMonto.value = g.monto > 0 ? fmt(g.monto) : "";
+      iMonto.addEventListener("input", () => {
+        const val = parseNum(iMonto.value);
+        gastos[idx].monto = val;
+        iMonto.value = val > 0 ? fmt(val) : "";
+        recalcular();
+      });
+      wrap.append(peso, iMonto);
+      fMonto.append(lMonto, wrap);
+
+      const btnDel = document.createElement("button");
+      btnDel.type = "button";
+      btnDel.className = "btn-del";
+      btnDel.title = "Eliminar";
+      btnDel.textContent = "✕";
+      btnDel.addEventListener("click", () => {
+        gastos.splice(idx, 1);
+        if (gastos.length === 0) gastos.push({ concepto: "", monto: 0 });
+        renderGastos();
+        recalcular();
+      });
+
+      row.append(fConcepto, fMonto, btnDel);
+      cont.appendChild(row);
     });
-    actualizarTotalArqueo();
-    document.getElementById('modalArqueo').classList.add('open');
   }
 
-  window.actualizarArqueo = (d, val) => {
-    const c = parseNum(val);
-    arqueo[d] = c;
-    document.getElementById(`sub_${d}`).textContent = clp(d * c);
+  // Arqueo de monedas y billetes
+  function renderArqueo() {
+    const body = $("arqueoBody");
+    body.innerHTML = "";
+
+    const addTitle = (txt) => {
+      const t = document.createElement("div");
+      t.className = "denom-title";
+      t.textContent = txt;
+      body.appendChild(t);
+    };
+
+    addTitle("BILLETES");
+    DENOMS.forEach((d) => {
+      if (d === 500) addTitle("MONEDAS");
+      const row = document.createElement("div");
+      row.className = "denom-row";
+
+      const lbl = document.createElement("strong");
+      lbl.textContent = clp(d);
+
+      const inp = document.createElement("input");
+      inp.setAttribute("inputmode", "numeric");
+      inp.placeholder = "0";
+      inp.value = arqueo[d] > 0 ? String(arqueo[d]) : "";
+
+      const sub = document.createElement("span");
+      sub.className = "denom-sub";
+      sub.textContent = clp(d * (arqueo[d] || 0));
+
+      inp.addEventListener("input", () => {
+        const c = parseNum(inp.value);
+        arqueo[d] = c;
+        inp.value = c > 0 ? String(c) : "";
+        sub.textContent = clp(d * c);
+        actualizarTotalArqueo();
+      });
+
+      row.append(lbl, inp, sub);
+      body.appendChild(row);
+    });
     actualizarTotalArqueo();
-  };
+  }
 
   function actualizarTotalArqueo() {
     const total = DENOMS.reduce((acc, d) => acc + d * (arqueo[d] || 0), 0);
-    document.getElementById('lblTotalArqueo').textContent = clp(total);
+    $("lblTotalArqueo").textContent = clp(total);
     return total;
   }
 
-  window.limpiarArqueo = () => {
-    DENOMS.forEach(d => { arqueo[d] = 0; });
-    abrirArqueo();
-  };
-
-  window.aplicarArqueo = () => {
-    const total = actualizarTotalArqueo();
-    setInputFormatted(document.getElementById('efectivoRealCaja'), total);
-    recalcular();
-    cerrarModal('modalArqueo');
-  };
-
-  // === FIRMA DIGITAL ===
-  const canvas = document.getElementById('sigCanvas');
-  const ctx = canvas.getContext('2d');
+  // Firma digital
   let dibujando = false;
   let tieneTrazo = false;
 
-  function getPos(e) {
-    const rect = canvas.getBoundingClientRect();
-    return {
-      x: (e.clientX - rect.left) * (canvas.width / rect.width),
-      y: (e.clientY - rect.top) * (canvas.height / rect.height)
+  function initFirma() {
+    const canvas = $("sigCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * (canvas.width / rect.width),
+        y: (e.clientY - rect.top) * (canvas.height / rect.height)
+      };
     };
+
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      dibujando = true;
+      tieneTrazo = true;
+      if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!dibujando) return;
+      e.preventDefault();
+      const p = getPos(e);
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#111111";
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+
+    const finTrazo = () => { dibujando = false; };
+    canvas.addEventListener("pointerup", finTrazo);
+    canvas.addEventListener("pointercancel", finTrazo);
+
+    $("btnFirma").addEventListener("click", () => { $("modalFirma").hidden = false; });
+    $("btnFirmaCancelar").addEventListener("click", () => { $("modalFirma").hidden = true; });
+    $("btnFirmaBorrar").addEventListener("click", limpiarFirma);
+    $("btnFirmaGuardar").addEventListener("click", () => {
+      firmaDataUrl = tieneTrazo ? canvas.toDataURL("image/png") : "";
+      actualizarBtnFirma();
+      $("modalFirma").hidden = true;
+    });
   }
 
-  canvas.addEventListener('pointerdown', (e) => {
-    dibujando = true; tieneTrazo = true;
-    canvas.setPointerCapture(e.pointerId);
-    const p = getPos(e);
-    ctx.beginPath(); ctx.moveTo(p.x, p.y);
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!dibujando) return;
-    const p = getPos(e);
-    ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111';
-    ctx.lineTo(p.x, p.y); ctx.stroke();
-  });
-  canvas.addEventListener('pointerup', () => { dibujando = false; });
-
-  window.abrirFirma = () => { document.getElementById('modalFirma').classList.add('open'); };
-  window.limpiarFirma = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); tieneTrazo = false; firmaDataUrl = ""; actualizarBtnFirma(); };
-  window.guardarFirma = () => {
-    firmaDataUrl = tieneTrazo ? canvas.toDataURL('image/png') : "";
+  function limpiarFirma() {
+    const canvas = $("sigCanvas");
+    canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+    tieneTrazo = false;
+    firmaDataUrl = "";
     actualizarBtnFirma();
-    cerrarModal('modalFirma');
-  };
-  function actualizarBtnFirma() {
-    const btn = document.getElementById('btnFirma');
-    if (firmaDataUrl) { btn.classList.add('signed'); btn.textContent = "✓ Firma registrada (tocar para editar)"; }
-    else { btn.classList.remove('signed'); btn.textContent = "Firmar cierre en pantalla"; }
   }
 
-  window.cerrarModal = (id) => document.getElementById(id).classList.remove('open');
+  function actualizarBtnFirma() {
+    const btn = $("btnFirma");
+    if (firmaDataUrl) {
+      btn.classList.add("signed");
+      btn.textContent = "✓ Firma registrada (tocar para editar)";
+    } else {
+      btn.classList.remove("signed");
+      btn.textContent = "Firmar cierre en pantalla";
+    }
+  }
 
-  // === VALIDACIÓN Y CONFIRMACIÓN ===
-  window.validarYConfirmar = () => {
+  // Logo optimizado en Base64 para marca de agua liviana
+  function prepararLogo() {
+    const img = $("logoImg");
+    const convertir = () => {
+      try {
+        const c = document.createElement("canvas");
+        c.width = 280;
+        c.height = 280;
+        c.getContext("2d").drawImage(img, 0, 0, 280, 280);
+        logoBase64 = c.toDataURL("image/jpeg", 0.78);
+      } catch (e) { logoBase64 = ""; }
+    };
+    if (img.complete && img.naturalWidth > 0) convertir();
+    else img.addEventListener("load", convertir);
+  }
+
+  // Validación y modal de confirmación
+  function validarYConfirmar() {
     const s = obtenerEstado();
-    const err = document.getElementById('errorMsg');
+    const err = $("errorMsg");
     if (s.totalVentaDelDia <= 0) {
       err.textContent = "Ingresa la Venta del Día antes de generar el cierre.";
-      err.style.display = 'block'; return;
+      err.hidden = false;
+      return;
     }
     if (!s.responsable) {
       err.textContent = "Ingresa el nombre del Responsable de Cierre.";
-      err.style.display = 'block'; return;
+      err.hidden = false;
+      return;
     }
-    err.style.display = 'none';
+    err.hidden = true;
 
     const signo = s.diferencia > 0 ? "+" : "";
     const colorDif = s.diferencia === 0 ? "var(--teal)" : "var(--error)";
-    document.getElementById('resumenConfirmar').innerHTML = `
+    $("resumenConfirmar").innerHTML = `
       <div><strong>Sucursal:</strong> ${s.sucursalVisible}</div>
       <div><strong>Órdenes Totales:</strong> ${fmt(s.totalOrdenes)}</div>
       <div><strong>Venta Total del Día:</strong> ${clp(s.totalVentaDelDia)}</div>
@@ -605,326 +746,402 @@
       <div style="color:${colorDif}; font-weight:700;">Diferencia: ${signo}${clp(s.diferencia)}</div>
       <div><strong>Responsable:</strong> ${s.responsable}</div>
     `;
-    document.getElementById('modalConfirmar').classList.add('open');
-  };
+    $("modalConfirmar").hidden = false;
+  }
 
-  // === GENERAR PDF (DIVIDIDO POR LOCAL) + RESPALDO + WHATSAPP ===
-  window.ejecutarCierre = async () => {
-    cerrarModal('modalConfirmar');
-    const btn = document.getElementById('btnEnviar');
-    btn.disabled = true; btn.textContent = "Generando PDF...";
-
-    const s = obtenerEstado();
-    const signo = s.diferencia > 0 ? "+" : "";
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ unit: 'pt', format: 'a4' });
-
-    // 1. Marca de agua translúcida
-    if (logoBase64) {
-      doc.saveGraphicsState();
-      doc.setGState(new doc.GState({ opacity: 0.1 }));
-      doc.addImage(logoBase64, 'JPEG', (595 - 320) / 2, (842 - 320) / 2, 320, 320);
-      doc.restoreGraphicsState();
+  // Generación de PDF + Drive/Sheets + WhatsApp
+  async function ejecutarCierre() {
+    $("modalConfirmar").hidden = true;
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      showToast("Error: no cargó jsPDF. Revisa tu conexión a internet.");
+      return;
     }
 
-    const leftX = 45, rightX = 550;
-    const rowStep = s.esRest ? 16.5 : 18.5;
-    let y = 44;
-
-    const drawRow = (label, value, bold = false, shaded = false) => {
-      if (shaded) {
-        doc.saveGraphicsState();
-        doc.setGState(new doc.GState({ opacity: 0.72 }));
-        doc.setFillColor(230, 244, 243);
-        doc.rect(leftX, y - 11.5, rightX - leftX, 16.5, 'F');
-        doc.restoreGraphicsState();
-      }
-      doc.setFont("helvetica", bold ? "bold" : "normal");
-      doc.setFontSize(9.5);
-      doc.setTextColor(bold ? 123 : 34, bold ? 66 : 34, bold ? 212 : 34);
-      doc.text(label, leftX + 6, y);
-      doc.setTextColor(bold ? 17 : 34, bold ? 17 : 34, bold ? 17 : 34);
-      doc.text(value, rightX - 6, y, { align: 'right' });
-      y += rowStep;
-    };
-
-    const drawDivider = () => {
-      doc.setDrawColor(209, 213, 219);
-      doc.line(leftX, y - 6, rightX, y - 6);
-      y += 5;
-    };
-
-    // Encabezado con franja diferenciada por local
-    doc.setFont("helvetica", "bold"); doc.setFontSize(17); doc.setTextColor(0, 143, 134);
-    doc.text("HANOI SUSHI", leftX, y);
-    doc.setFontSize(10.5); doc.setTextColor(17, 17, 17);
-    doc.text("CIERRE DE CAJA", rightX, y, { align: 'right' });
-    y += 14;
-
-    // Banner de sucursal
-    const tipoLocal = s.esRest ? "RESTAURANT" : "LOCAL MALL";
-    doc.saveGraphicsState();
-    doc.setGState(new doc.GState({ opacity: 0.85 }));
-    doc.setFillColor(s.esRest ? 123 : 0, s.esRest ? 66 : 143, s.esRest ? 212 : 134);
-    doc.roundedRect(leftX, y, rightX - leftX, 20, 4, 4, 'F');
-    doc.restoreGraphicsState();
-    doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(255, 255, 255);
-    doc.text(s.sucursalVisible.toUpperCase(), leftX + 8, y + 13.5);
-    doc.text(tipoLocal, rightX - 8, y + 13.5, { align: 'right' });
-    y += 33;
-
-    // Fecha y Órdenes
-    doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(34, 34, 34);
-    doc.text(`Fecha: ${s.diaSemana} ${s.fecha}`, leftX, y);
-    if (s.esRest) {
-      doc.text(`Órdenes: ${fmt(s.totalOrdenes)}`, rightX, y, { align: 'right' });
-      y += 16;
-    } else {
-      doc.text(`Órdenes Totales: ${fmt(s.totalOrdenes)} (Caja: ${fmt(s.ordenes)} | Tótem: ${fmt(s.ordenesTotem)})`, rightX, y, { align: 'right' });
-      y += 14;
-      doc.setFontSize(8.5); doc.setTextColor(85, 85, 85);
-      doc.text(`Venta Caja: ${clp(s.ventaDelDia)}  |  Venta Tótem: ${clp(s.ventaTotem)}`, leftX, y);
-      y += 15;
-    }
-
-    drawRow(s.esRest ? "VENTA DEL DÍA" : "VENTA TOTAL DEL DÍA", clp(s.totalVentaDelDia), true, true);
-    y += 4;
-
-    // Medios de Pago según tipo de local
-    doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(123, 66, 212);
-    doc.text("MEDIOS DE PAGO", leftX, y); y += 15;
-
-    if (s.esRest) {
-      drawRow("Mercado Pago 1", clp(s.mercadoPago1));
-      drawRow("Mercado Pago 2", clp(s.mercadoPago2));
-      drawRow("Transbank", clp(s.transbank3));
-      drawRow("Uber Eats", clp(s.uberEats));
-      drawRow("Justo", clp(s.justo));
-      drawRow("PedidosYa", clp(s.pedidosYa));
-      drawRow("Amipass", clp(s.amipass));
-      drawRow("Transferencia", clp(s.transferencia));
-      drawRow("Efectivo Real en Caja al Cierre", clp(s.efectivoRealCaja));
-    } else {
-      drawRow("Mercado Pago 1", clp(s.mercadoPago1));
-      drawRow("Mercado Pago 2", clp(s.mercadoPago2));
-      drawRow("GETNET (Tótem)", clp(s.getnetTotem));
-      drawRow("Colación", clp(s.colacion));
-      drawRow("PedidosYa", clp(s.pedidosYa));
-      drawRow("Efectivo Real en Caja al Cierre", clp(s.efectivoRealCaja));
-    }
-
-    const detalleArqueo = DENOMS.filter(d => arqueo[d] > 0).map(d => `${arqueo[d]}x${clp(d)}`).join("  •  ");
-    if (detalleArqueo) {
-      doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(85, 85, 85);
-      const lines = doc.splitTextToSize(`Arqueo: ${detalleArqueo}`, rightX - leftX - 12);
-      doc.text(lines, leftX + 6, y - 3);
-      y += lines.length * 10 + 2;
-    }
-    drawRow("(A) TOTAL MEDIOS DE PAGO", clp(s.totalMediosPago), true, true);
-    drawDivider();
-
-    // Compras y Pagos
-    doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(123, 66, 212);
-    doc.text("COMPRAS Y PAGOS", leftX, y); y += 15;
-    const gastosValidos = gastos.filter(g => g.concepto.trim() || g.monto > 0);
-    if (gastosValidos.length === 0) drawRow("Sin egresos registrados", "$0");
-    else gastosValidos.forEach(g => drawRow(g.concepto.trim() || "Gasto", clp(g.monto)));
-    drawRow("(B) TOTAL COMPRAS & PAGOS", clp(s.totalComprasPagos), true, true);
-    drawDivider();
-
-    // Propinas
-    doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(123, 66, 212);
-    doc.text("PROPINAS", leftX, y); y += 15;
-    const lblPropCentro = s.esRest ? "Transbank" : "Tótem";
-    drawRow(`MP: ${clp(s.propinaMp)}  |  ${lblPropCentro}: ${clp(s.propinaTotem)}  |  Efectivo: ${clp(s.propinaEfectivo)}`, "");
-    drawRow("(C) TOTAL PROPINAS", clp(s.totalPropinas), true, true);
-    drawDivider();
-
-    // Cuadratura
-    doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(123, 66, 212);
-    doc.text("CUADRATURA", leftX, y); y += 15;
-    drawRow("(D) Monto Inicial de Caja", clp(s.montoInicialCaja));
-    drawRow("(A + B) - (C + D)", clp(s.cuadratura), true, true);
-    drawRow("Saldo Efectivo que queda en Caja", clp(s.saldoEfectivoQueda));
-    drawRow("Diferencia", `${signo}${clp(s.diferencia)}`, true);
-    drawRow("EFECTIVO FINAL SOBRE", clp(s.efectivoFinalSobre), true, true);
-    drawDivider();
-
-    // Observaciones y Firma
-    doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); doc.setTextColor(123, 66, 212);
-    doc.text("Explicación / Observaciones:", leftX, y); y += 13;
-    doc.setFont("helvetica", "normal"); doc.setTextColor(34, 34, 34);
-    doc.text(s.explicacionDiferencia || "Sin observaciones.", leftX, y);
-    y += 16;
-
-    const sigLeft = rightX - 175;
-    if (firmaDataUrl) {
-      doc.addImage(firmaDataUrl, 'PNG', sigLeft, y, 175, 48);
-    }
-    const lineY = y + 52;
-    doc.setDrawColor(180, 180, 180);
-    doc.line(sigLeft, lineY, rightX, lineY);
-    doc.setFont("helvetica", "bold"); doc.setTextColor(17, 17, 17);
-    doc.text(`Responsable Cierre: ${s.responsable}`, rightX, lineY + 13, { align: 'right' });
-
-    const fechaLimpia = s.fecha.replace(/[\/.\s]/g, '-');
-    const sucLimpia = s.sucursalVisible.replace(/\s+/g, '_');
-    const fileName = `Cierre_${sucLimpia}_${fechaLimpia}.pdf`;
-    const pdfBlob = doc.output('blob');
-    const pdfBase64 = doc.output('datauristring').split(',')[1];
-
-    // 2. Respaldo en Google Drive y Sheets EN SEGUNDO PLANO (sin bloquear WhatsApp)
-    if (WEBHOOK_URL.startsWith("https://script.google.com/")) {
-      fetch(WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          fileName, pdfBase64,
-          fecha: s.fecha, diaSemana: s.diaSemana, sucursal: s.sucursal, turno: s.turno,
-          ordenes: s.totalOrdenes, ventaDelDia: s.totalVentaDelDia,
-          mercadoPago: s.mercadoPago1 + s.mercadoPago2,
-          mercadoPago1: s.mercadoPago1, mercadoPago2: s.mercadoPago2,
-          getnetTotem: s.esRest ? s.transbank3 : s.getnetTotem,
-          transbank3: s.transbank3, uberEats: s.uberEats, justo: s.justo,
-          amipass: s.amipass, transferencia: s.transferencia,
-          colacion: s.colacion, pedidosYa: s.pedidosYa, efectivoRealCaja: s.efectivoRealCaja,
-          totalMediosPago: s.totalMediosPago, totalComprasPagos: s.totalComprasPagos,
-          totalPropinas: s.totalPropinas, montoInicialCaja: s.montoInicialCaja,
-          cuadratura: s.cuadratura, diferencia: s.diferencia,
-          saldoEfectivoQueda: s.saldoEfectivoQueda, efectivoFinalSobre: s.efectivoFinalSobre,
-          explicacionDiferencia: s.explicacionDiferencia, responsable: s.responsable
-        })
-      })
-      .then(() => showToast(`Guardado en Drive y Sheets (${s.sucursalVisible})`))
-      .catch(() => showToast("Error de conexión al respaldar en Drive"));
-    }
-
-    // 3. Abrir compartir PDF inmediatamente (iOS y Android) o WhatsApp directo como respaldo
-    const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
-    const textoResumen =
-      `*CIERRE DE CAJA — HANOI SUSHI*\n` +
-      `Sucursal: *${s.sucursalVisible}*\n` +
-      `Fecha: ${s.diaSemana} ${s.fecha}\n` +
-      `Venta Total: *${clp(s.totalVentaDelDia)}* (${fmt(s.totalOrdenes)} órd.)\n` +
-      `(A+B)-(C+D): ${clp(s.cuadratura)}\n` +
-      `Efectivo Sobre: *${clp(s.efectivoFinalSobre)}*\n` +
-      `Diferencia: *${signo}${clp(s.diferencia)}*\n` +
-      `Responsable: ${s.responsable}`;
+    const btn = $("btnEnviar");
+    btn.disabled = true;
+    btn.textContent = "Generando PDF...";
 
     try {
-      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-        await navigator.share({
-          files: [pdfFile],
-          title: fileName,
-          text: textoResumen
-        });
+      const s = obtenerEstado();
+      const signo = s.diferencia > 0 ? "+" : "";
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: "pt", format: "a4" });
+
+      // 1. Marca de agua centrada translúcida
+      if (logoBase64) {
+        doc.saveGraphicsState();
+        doc.setGState(new doc.GState({ opacity: 0.1 }));
+        doc.addImage(logoBase64, "JPEG", (595 - 320) / 2, (842 - 320) / 2, 320, 320);
+        doc.restoreGraphicsState();
+      }
+
+      const leftX = 45;
+      const rightX = 550;
+      const rowStep = s.isRest ? 16 : 18;
+      let y = 42;
+
+      const drawRow = (label, value, bold = false, shaded = false) => {
+        if (shaded) {
+          doc.saveGraphicsState();
+          doc.setGState(new doc.GState({ opacity: 0.72 }));
+          doc.setFillColor(230, 244, 243);
+          doc.rect(leftX, y - 11, rightX - leftX, 16, "F");
+          doc.restoreGraphicsState();
+        }
+        doc.setFont("helvetica", bold ? "bold" : "normal");
+        doc.setFontSize(9.5);
+        doc.setTextColor(bold ? 123 : 34, bold ? 66 : 34, bold ? 212 : 34);
+        doc.text(label, leftX + 6, y);
+        doc.setTextColor(bold ? 17 : 34, bold ? 17 : 34, bold ? 17 : 34);
+        doc.text(value, rightX - 6, y, { align: "right" });
+        y += rowStep;
+      };
+
+      const drawDivider = () => {
+        doc.setDrawColor(209, 213, 219);
+        doc.line(leftX, y - 6, rightX, y - 6);
+        y += 5;
+      };
+
+      // Encabezado + banner por local
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(17);
+      doc.setTextColor(0, 143, 134);
+      doc.text("HANOI SUSHI", leftX, y);
+      doc.setFontSize(10.5);
+      doc.setTextColor(17, 17, 17);
+      doc.text("CIERRE DE CAJA", rightX, y, { align: "right" });
+      y += 12;
+
+      const tipoLocal = s.isRest ? "RESTAURANT" : "LOCAL MALL";
+      doc.saveGraphicsState();
+      doc.setGState(new doc.GState({ opacity: 0.88 }));
+      doc.setFillColor(s.isRest ? 123 : 0, s.isRest ? 66 : 143, s.isRest ? 212 : 134);
+      doc.roundedRect(leftX, y, rightX - leftX, 20, 4, 4, "F");
+      doc.restoreGraphicsState();
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.setTextColor(255, 255, 255);
+      doc.text(s.sucursalVisible.toUpperCase(), leftX + 8, y + 13.5);
+      doc.text(tipoLocal, rightX - 8, y + 13.5, { align: "right" });
+      y += 32;
+
+      // Fecha y ventas
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.setTextColor(34, 34, 34);
+      doc.text(`Fecha: ${s.diaSemana} ${s.fecha}`, leftX, y);
+      if (s.isRest) {
+        doc.text(`Órdenes: ${fmt(s.totalOrdenes)}`, rightX, y, { align: "right" });
+        y += 16;
       } else {
-        window.location.href = "https://wa.me/?text=" + encodeURIComponent(textoResumen);
+        doc.text(`Órdenes Totales: ${fmt(s.totalOrdenes)} (Caja: ${fmt(s.ordenes)} | Tótem: ${fmt(s.ordenesTotem)})`, rightX, y, { align: "right" });
+        y += 14;
+        doc.setFontSize(8.5);
+        doc.setTextColor(85, 85, 85);
+        doc.text(`Venta Caja: ${clp(s.ventaDelDia)}  |  Venta Tótem: ${clp(s.ventaTotem)}`, leftX, y);
+        y += 15;
       }
-    } catch (e) {
-      if (e.name !== 'AbortError') {
-        window.location.href = "https://wa.me/?text=" + encodeURIComponent(textoResumen);
+
+      drawRow(s.isRest ? "VENTA DEL DÍA" : "VENTA TOTAL DEL DÍA", clp(s.totalVentaDelDia), true, true);
+      y += 4;
+
+      // Medios de Pago
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.setTextColor(123, 66, 212);
+      doc.text("MEDIOS DE PAGO", leftX, y);
+      y += 14;
+
+      if (s.isRest) {
+        drawRow("Mercado Pago 1", clp(s.mercadoPago1));
+        drawRow("Mercado Pago 2", clp(s.mercadoPago2));
+        drawRow("Transbank", clp(s.transbank));
+        drawRow("Uber Eats", clp(s.uberEats));
+        drawRow("Justo", clp(s.justo));
+        drawRow("PedidosYa", clp(s.pedidosYa));
+        drawRow("Amipass", clp(s.amipass));
+        drawRow("Transferencia", clp(s.transferencia));
+        drawRow("Efectivo Real en Caja al Cierre", clp(s.efectivoRealCaja));
+      } else {
+        drawRow("Mercado Pago 1", clp(s.mercadoPago1));
+        drawRow("Mercado Pago 2", clp(s.mercadoPago2));
+        drawRow("GETNET (Tótem)", clp(s.getnetTotem));
+        drawRow("Colación", clp(s.colacion));
+        drawRow("PedidosYa", clp(s.pedidosYa));
+        drawRow("Efectivo Real en Caja al Cierre", clp(s.efectivoRealCaja));
       }
+
+      const detalleArqueo = DENOMS.filter((d) => arqueo[d] > 0).map((d) => `${arqueo[d]}x${clp(d)}`).join("  •  ");
+      if (detalleArqueo) {
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.setTextColor(85, 85, 85);
+        const lines = doc.splitTextToSize(`Arqueo: ${detalleArqueo}`, rightX - leftX - 12);
+        doc.text(lines, leftX + 6, y - 3);
+        y += lines.length * 10 + 2;
+      }
+
+      drawRow("(A) TOTAL MEDIOS DE PAGO", clp(s.totalMediosPago), true, true);
+      drawDivider();
+
+      // Compras y Pagos
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.setTextColor(123, 66, 212);
+      doc.text("COMPRAS Y PAGOS", leftX, y);
+      y += 14;
+      const gastosValidos = gastos.filter((g) => (g.concepto || "").trim() || g.monto > 0);
+      if (gastosValidos.length === 0) drawRow("Sin egresos registrados", "$0");
+      else gastosValidos.forEach((g) => drawRow((g.concepto || "").trim() || "Gasto", clp(g.monto)));
+      drawRow("(B) TOTAL COMPRAS & PAGOS", clp(s.totalComprasPagos), true, true);
+      drawDivider();
+
+      // Propinas
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.setTextColor(123, 66, 212);
+      doc.text("PROPINAS", leftX, y);
+      y += 14;
+      const lblPropCentro = s.isRest ? "Transbank" : "Tótem";
+      drawRow(`MP: ${clp(s.propinaMp)}  |  ${lblPropCentro}: ${clp(s.propinaTotem)}  |  Efectivo: ${clp(s.propinaEfectivo)}`, "");
+      drawRow("(C) TOTAL PROPINAS", clp(s.totalPropinas), true, true);
+      drawDivider();
+
+      // Cuadratura
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.setTextColor(123, 66, 212);
+      doc.text("CUADRATURA", leftX, y);
+      y += 14;
+      drawRow("(D) Monto Inicial de Caja", clp(s.montoInicialCaja));
+      drawRow("(A + B) - (C + D)", clp(s.cuadratura), true, true);
+      drawRow("Saldo Efectivo que queda en Caja", clp(s.saldoEfectivoQueda));
+      drawRow("Diferencia", `${signo}${clp(s.diferencia)}`, true);
+      drawRow("EFECTIVO FINAL SOBRE", clp(s.efectivoFinalSobre), true, true);
+      drawDivider();
+
+      // Observaciones y Firma
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9.5);
+      doc.setTextColor(123, 66, 212);
+      doc.text("Explicación / Observaciones:", leftX, y);
+      y += 13;
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(34, 34, 34);
+      doc.text(s.explicacionDiferencia || "Sin observaciones.", leftX, y);
+      y += 14;
+
+      const sigLeft = rightX - 175;
+      if (firmaDataUrl) {
+        doc.addImage(firmaDataUrl, "PNG", sigLeft, y, 175, 46);
+      }
+      const lineY = y + 50;
+      doc.setDrawColor(180, 180, 180);
+      doc.line(sigLeft, lineY, rightX, lineY);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(17, 17, 17);
+      doc.text(`Responsable Cierre: ${s.responsable}`, rightX, lineY + 13, { align: "right" });
+
+      const fechaLimpia = (s.fecha || "sin-fecha").replace(/[\/.\s]+/g, "-");
+      const sucLimpia = s.sucursalVisible.replace(/\s+/g, "_");
+      const fileName = `Cierre_${sucLimpia}_${fechaLimpia}.pdf`;
+      const pdfBlob = doc.output("blob");
+      const pdfBase64 = doc.output("datauristring").split(",")[1];
+
+      // 2. Respaldo en segundo plano en Google Drive y Google Sheets (sin bloquear WhatsApp)
+      if (WEBHOOK_URL.startsWith("https://script.google.com/")) {
+        fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            fileName,
+            pdfBase64,
+            fecha: s.fecha,
+            diaSemana: s.diaSemana,
+            sucursal: s.sucursal,
+            turno: s.turno,
+            ordenes: s.totalOrdenes,
+            ventaDelDia: s.totalVentaDelDia,
+            mercadoPago: s.mercadoPago1 + s.mercadoPago2,
+            mercadoPago1: s.mercadoPago1,
+            mercadoPago2: s.mercadoPago2,
+            getnetTotem: s.isRest ? s.transbank : s.getnetTotem,
+            transbank: s.transbank,
+            uberEats: s.uberEats,
+            justo: s.justo,
+            amipass: s.amipass,
+            transferencia: s.transferencia,
+            colacion: s.colacion,
+            pedidosYa: s.pedidosYa,
+            efectivoRealCaja: s.efectivoRealCaja,
+            totalMediosPago: s.totalMediosPago,
+            totalComprasPagos: s.totalComprasPagos,
+            totalPropinas: s.totalPropinas,
+            montoInicialCaja: s.montoInicialCaja,
+            cuadratura: s.cuadratura,
+            diferencia: s.diferencia,
+            saldoEfectivoQueda: s.saldoEfectivoQueda,
+            efectivoFinalSobre: s.efectivoFinalSobre,
+            explicacionDiferencia: s.explicacionDiferencia,
+            responsable: s.responsable
+          })
+        })
+          .then(() => showToast(`Guardado en Drive y Sheets (${s.sucursalVisible})`))
+          .catch(() => showToast("Error de conexión al respaldar en Drive"));
+      } else {
+        showToast("PDF generado (falta pegar URL de Apps Script)");
+      }
+
+      // 3. Compartir directo por WhatsApp (iOS y Android)
+      const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
+      const textoResumen =
+        `*CIERRE DE CAJA — HANOI SUSHI*\n` +
+        `Sucursal: *${s.sucursalVisible}*\n` +
+        `Fecha: ${s.diaSemana} ${s.fecha}\n` +
+        `Venta Total: *${clp(s.totalVentaDelDia)}* (${fmt(s.totalOrdenes)} órd.)\n` +
+        `(A+B)-(C+D): ${clp(s.cuadratura)}\n` +
+        `Efectivo Sobre: *${clp(s.efectivoFinalSobre)}*\n` +
+        `Diferencia: *${signo}${clp(s.diferencia)}*\n` +
+        `Responsable: ${s.responsable}`;
+
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          await navigator.share({ files: [pdfFile], title: fileName, text: textoResumen });
+        } else {
+          window.location.href = "https://wa.me/?text=" + encodeURIComponent(textoResumen);
+        }
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          window.location.href = "https://wa.me/?text=" + encodeURIComponent(textoResumen);
+        }
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Generar PDF y Enviar a WhatsApp";
     }
+  }
 
-    btn.disabled = false;
-    btn.textContent = "Generar PDF y Enviar a WhatsApp";
-  };
-
-  // === AUTO-GUARDADO LOCAL ===
+  // Persistencia local segura
   function guardarBorrador() {
-    const data = {
-      sucursal: document.getElementById('sucursal').value,
-      diaSemana: document.getElementById('diaSemana').value,
-      fecha: document.getElementById('fecha').value,
-      ordenes: parseNum(document.getElementById('ordenes').value),
-      ordenesTotem: parseNum(document.getElementById('ordenesTotem').value),
-      ventaDelDia: parseNum(document.getElementById('ventaDelDia').value),
-      ventaTotem: parseNum(document.getElementById('ventaTotem').value),
-      mercadoPago1: parseNum(document.getElementById('mercadoPago1').value),
-      mercadoPago2: parseNum(document.getElementById('mercadoPago2').value),
-      getnetTotem: parseNum(document.getElementById('getnetTotem').value),
-      colacion: parseNum(document.getElementById('colacion').value),
-      transbank3: parseNum(document.getElementById('transbank3').value),
-      uberEats: parseNum(document.getElementById('uberEats').value),
-      justo: parseNum(document.getElementById('justo').value),
-      pedidosYa: parseNum(document.getElementById('pedidosYa').value),
-      amipass: parseNum(document.getElementById('amipass').value),
-      transferencia: parseNum(document.getElementById('transferencia').value),
-      efectivoRealCaja: parseNum(document.getElementById('efectivoRealCaja').value),
-      propinaMp: parseNum(document.getElementById('propinaMp').value),
-      propinaTotem: parseNum(document.getElementById('propinaTotem').value),
-      propinaEfectivo: parseNum(document.getElementById('propinaEfectivo').value),
-      montoInicialCaja: parseNum(document.getElementById('montoInicialCaja').value),
-      efectivoFinalSobre: parseNum(document.getElementById('efectivoFinalSobre').value),
-      explicacionDiferencia: document.getElementById('explicacionDiferencia').value,
-      responsable: document.getElementById('responsable').value,
-      gastos, arqueo
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    try {
+      const data = { sucursal: $("sucursal").value, gastos, arqueo };
+      NUM_IDS.forEach((id) => { data[id] = getNum(id); });
+      TEXT_IDS.forEach((id) => { data[id] = $(id).value; });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {}
   }
 
   function cargarBorrador() {
-    const hoy = fechaHoyCl();
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      document.getElementById('fecha').value = hoy.fecha;
-      document.getElementById('diaSemana').value = hoy.dia;
-      actualizarCamposPorSucursal();
-      renderGastos(); recalcular(); return;
-    }
+    const hoy = getHoyChile();
     try {
-      const d = JSON.parse(raw);
-      document.getElementById('sucursal').value = d.sucursal || "Mall Plaza Oeste";
-      document.getElementById('diaSemana').value = d.diaSemana || hoy.dia;
-      document.getElementById('fecha').value = d.fecha || hoy.fecha;
-      setInputFormatted(document.getElementById('ordenes'), d.ordenes);
-      setInputFormatted(document.getElementById('ordenesTotem'), d.ordenesTotem);
-      setInputFormatted(document.getElementById('ventaDelDia'), d.ventaDelDia);
-      setInputFormatted(document.getElementById('ventaTotem'), d.ventaTotem);
-      setInputFormatted(document.getElementById('mercadoPago1'), d.mercadoPago1);
-      setInputFormatted(document.getElementById('mercadoPago2'), d.mercadoPago2);
-      setInputFormatted(document.getElementById('getnetTotem'), d.getnetTotem);
-      setInputFormatted(document.getElementById('colacion'), d.colacion);
-      setInputFormatted(document.getElementById('transbank3'), d.transbank3);
-      setInputFormatted(document.getElementById('uberEats'), d.uberEats);
-      setInputFormatted(document.getElementById('justo'), d.justo);
-      setInputFormatted(document.getElementById('pedidosYa'), d.pedidosYa);
-      setInputFormatted(document.getElementById('amipass'), d.amipass);
-      setInputFormatted(document.getElementById('transferencia'), d.transferencia);
-      setInputFormatted(document.getElementById('efectivoRealCaja'), d.efectivoRealCaja);
-      setInputFormatted(document.getElementById('propinaMp'), d.propinaMp);
-      setInputFormatted(document.getElementById('propinaTotem'), d.propinaTotem);
-      setInputFormatted(document.getElementById('propinaEfectivo'), d.propinaEfectivo);
-      setInputFormatted(document.getElementById('montoInicialCaja'), d.montoInicialCaja);
-      setInputFormatted(document.getElementById('efectivoFinalSobre'), d.efectivoFinalSobre);
-      document.getElementById('explicacionDiferencia').value = d.explicacionDiferencia || "";
-      document.getElementById('responsable').value = d.responsable || "";
-      if (Array.isArray(d.gastos) && d.gastos.length) gastos = d.gastos;
-      if (d.arqueo) arqueo = d.arqueo;
-    } catch (e) {}
-    actualizarCamposPorSucursal();
-    renderGastos(); recalcular();
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d.sucursal) $("sucursal").value = d.sucursal;
+        NUM_IDS.forEach((id) => setNumInput(id, d[id] || 0));
+        TEXT_IDS.forEach((id) => { $(id).value = d[id] || ""; });
+        if (Array.isArray(d.gastos) && d.gastos.length) gastos = d.gastos;
+        if (d.arqueo && typeof d.arqueo === "object") {
+          DENOMS.forEach((den) => { arqueo[den] = parseInt(d.arqueo[den], 10) || 0; });
+        }
+      }
+    } catch (e) {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+
+    if (!$("fecha").value.trim()) $("fecha").value = hoy.fecha;
+    if (!$("diaSemana").value.trim()) $("diaSemana").value = hoy.dia;
   }
 
-  window.confirmarNuevo = () => {
+  function reiniciarCierre() {
     if (!confirm("¿Iniciar un nuevo cierre en blanco?")) return;
-    const sucActual = document.getElementById('sucursal').value;
+    const sucActual = $("sucursal").value;
     localStorage.removeItem(STORAGE_KEY);
-    arqueo = Object.fromEntries(DENOMS.map(d => [d, 0]));
+    DENOMS.forEach((d) => { arqueo[d] = 0; });
     gastos = [{ concepto: "", monto: 0 }];
     limpiarFirma();
-    document.querySelectorAll('input').forEach(i => i.value = "");
-    document.getElementById('sucursal').value = sucActual;
-    const hoy = fechaHoyCl();
-    document.getElementById('fecha').value = hoy.fecha;
-    document.getElementById('diaSemana').value = hoy.dia;
-    actualizarCamposPorSucursal();
-    renderGastos(); recalcular();
-    showToast("Nuevo cierre listo");
-  };
 
-  cargarBorrador();
+    NUM_IDS.forEach((id) => { $(id).value = ""; });
+    TEXT_IDS.forEach((id) => { $(id).value = ""; });
+    $("sucursal").value = sucActual;
+    const hoy = getHoyChile();
+    $("fecha").value = hoy.fecha;
+    $("diaSemana").value = hoy.dia;
+    $("errorMsg").hidden = true;
+
+    actualizarVistaSucursal();
+    renderGastos();
+    recalcular();
+    showToast("Nuevo cierre listo");
+  }
+
+  // Inicialización principal
+  function init() {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    prepararLogo();
+    initFirma();
+
+    $("sucursal").addEventListener("change", () => {
+      actualizarVistaSucursal();
+      recalcular();
+    });
+
+    NUM_IDS.forEach((id) => {
+      const el = $(id);
+      el.addEventListener("input", () => {
+        const val = parseNum(el.value);
+        el.value = val > 0 ? fmt(val) : "";
+        recalcular();
+      });
+    });
+
+    TEXT_IDS.forEach((id) => {
+      $(id).addEventListener("input", guardarBorrador);
+    });
+
+    $("btnNuevo").addEventListener("click", reiniciarCierre);
+    $("btnAgregarGasto").addEventListener("click", () => {
+      gastos.push({ concepto: "", monto: 0 });
+      renderGastos();
+      guardarBorrador();
+    });
+
+    $("btnArqueo").addEventListener("click", () => {
+      renderArqueo();
+      $("modalArqueo").hidden = false;
+    });
+    $("btnArqueoLimpiar").addEventListener("click", () => {
+      DENOMS.forEach((d) => { arqueo[d] = 0; });
+      renderArqueo();
+    });
+    $("btnArqueoCancelar").addEventListener("click", () => { $("modalArqueo").hidden = true; });
+    $("btnArqueoAplicar").addEventListener("click", () => {
+      setNumInput("efectivoRealCaja", actualizarTotalArqueo());
+      recalcular();
+      $("modalArqueo").hidden = true;
+    });
+
+    $("btnEnviar").addEventListener("click", validarYConfirmar);
+    $("btnConfirmarRevisar").addEventListener("click", () => { $("modalConfirmar").hidden = true; });
+    $("btnConfirmarEnviar").addEventListener("click", ejecutarCierre);
+
+    cargarBorrador();
+    actualizarVistaSucursal();
+    renderGastos();
+    recalcular();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
 </script>
 </body>
 </html>
