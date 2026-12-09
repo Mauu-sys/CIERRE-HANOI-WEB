@@ -31,19 +31,67 @@
     header {
       position: sticky; top: 0; z-index: 20;
       background: var(--card); border-bottom: 1px solid var(--border);
-      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
     .brand h1 { margin: 0; font-size: 16px; color: var(--teal); letter-spacing: 0.8px; }
     .brand span { font-size: 12px; color: var(--purple); font-weight: 600; }
 
+    .header-actions { display: flex; gap: 6px; }
     .btn-icon {
       background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple);
-      border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+      border-radius: 8px; padding: 7px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn-icon.secondary {
+      background: #F3F4F6; color: var(--text); border-color: #D1D5DB;
     }
 
     main { max-width: 680px; margin: 16px auto; padding: 0 14px; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Pantalla inicial de selección de sucursal */
+    .selector-wrap {
+      max-width: 480px; margin: 28px auto; padding: 0 16px;
+      display: flex; flex-direction: column; gap: 18px; text-align: center;
+    }
+    .selector-logo {
+      width: 78px; height: 78px; border-radius: 16px; object-fit: cover;
+      margin: 0 auto; box-shadow: 0 6px 20px rgba(0, 143, 134, 0.18);
+    }
+    .selector-title { margin: 0; font-size: 20px; color: var(--text); }
+    .selector-sub { margin: -10px 0 4px; font-size: 14px; color: var(--muted); }
+    .branch-list { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+    .branch-btn {
+      width: 100%; background: var(--card); border: 2px solid var(--border); border-radius: 14px;
+      padding: 16px 18px; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .branch-btn:hover, .branch-btn:active { border-color: var(--teal); background: #FAFEFD; }
+    .branch-btn.rest:hover, .branch-btn.rest:active { border-color: var(--purple); background: #FCF9FF; }
+    .branch-info { display: flex; flex-direction: column; gap: 3px; }
+    .branch-name { font-size: 16px; font-weight: 700; color: var(--text); }
+    .branch-meta { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .pill {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; background: var(--teal-soft); color: var(--teal);
+    }
+    .pill.rest { background: var(--purple-soft); color: var(--purple); }
+    .pill.draft { background: #FEF3C7; color: #92400E; }
+    .branch-arrow { font-size: 20px; font-weight: 700; color: var(--teal); }
+    .branch-btn.rest .branch-arrow { color: var(--purple); }
+
+    /* Banner fijo de sucursal activa dentro del formulario */
+    .active-branch-banner {
+      border-radius: 12px; padding: 13px 16px; color: #FFF;
+      background: var(--teal); display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .active-branch-banner.rest { background: var(--purple); }
+    .active-branch-banner small { display: block; font-size: 11px; opacity: 0.9; letter-spacing: 0.6px; }
+    .active-branch-banner strong { font-size: 16px; }
+    .btn-change-branch {
+      background: rgba(255, 255, 255, 0.2); color: #FFF; border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
 
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
@@ -53,16 +101,15 @@
     .stack { display: flex; flex-direction: column; gap: 12px; }
 
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .row-gasto { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 8px; align-items: end; }
 
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field label { font-size: 12px; color: var(--muted); font-weight: 500; }
-    .field input, .field select {
+    .field input {
       width: 100%; padding: 10px 12px; border: 1px solid #D1D5DB; border-radius: 8px;
       font-size: 15px; background: #FFF; color: var(--text); outline: none;
     }
-    .field input:focus, .field select:focus { border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal-soft); }
+    .field input:focus { border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal-soft); }
 
     .input-prefix { position: relative; }
     .input-prefix span {
@@ -141,24 +188,70 @@
     <img src="logo_hanoi.jpg" alt="Logo Hanoi Sushi" id="logoImg" />
     <div>
       <h1>HANOI SUSHI</h1>
-      <span>Cierre de Caja · v3.0</span>
+      <span>Cierre de Caja · v3.1</span>
     </div>
   </div>
-  <button type="button" class="btn-icon" id="btnNuevo">↻ Nuevo</button>
+  <div id="headerActions" class="header-actions" hidden>
+    <button type="button" class="btn-icon secondary" id="btnHeaderCambiar">Locales</button>
+    <button type="button" class="btn-icon" id="btnNuevo">↻ Nuevo</button>
+  </div>
 </header>
 
-<main>
+<!-- PANTALLA 1: Selección obligatoria de sucursal -->
+<section id="pantallaSelector" class="selector-wrap">
+  <img src="logo_hanoi.jpg" alt="Logo Hanoi Sushi" class="selector-logo" />
+  <h2 class="selector-title">Selecciona tu sucursal</h2>
+  <p class="selector-sub">Elige el local antes de comenzar para evitar errores en el envío del cierre.</p>
+
+  <div class="branch-list">
+    <button type="button" class="branch-btn" data-sucursal="Mall Plaza Oeste">
+      <div class="branch-info">
+        <span class="branch-name">Mall Plaza Oeste</span>
+        <span class="branch-meta">
+          <span class="pill">Local Mall</span>
+          <span class="pill draft" data-draft="Mall Plaza Oeste" hidden>Borrador guardado</span>
+        </span>
+      </div>
+      <span class="branch-arrow">→</span>
+    </button>
+
+    <button type="button" class="branch-btn" data-sucursal="Mall Plaza Norte">
+      <div class="branch-info">
+        <span class="branch-name">Mall Plaza Norte</span>
+        <span class="branch-meta">
+          <span class="pill">Local Mall</span>
+          <span class="pill draft" data-draft="Mall Plaza Norte" hidden>Borrador guardado</span>
+        </span>
+      </div>
+      <span class="branch-arrow">→</span>
+    </button>
+
+    <button type="button" class="branch-btn rest" data-sucursal="Restaurant Huechuraba">
+      <div class="branch-info">
+        <span class="branch-name">Restaurant Hanoi Huechuraba</span>
+        <span class="branch-meta">
+          <span class="pill rest">Restaurant</span>
+          <span class="pill draft" data-draft="Restaurant Huechuraba" hidden>Borrador guardado</span>
+        </span>
+      </div>
+      <span class="branch-arrow">→</span>
+    </button>
+  </div>
+</section>
+
+<!-- PANTALLA 2: Formulario de cierre -->
+<main id="pantallaFormulario" hidden>
+  <div id="bannerSucursal" class="active-branch-banner">
+    <div>
+      <small id="lblTipoLocal">LOCAL MALL</small>
+      <strong id="lblSucursalActiva">Mall Plaza Oeste</strong>
+    </div>
+    <button type="button" class="btn-change-branch" id="btnCambiarLocal">Cambiar local</button>
+  </div>
+
   <!-- 1. Datos Generales -->
   <section class="card">
     <h2 class="card-title">DATOS GENERALES</h2>
-    <div class="field">
-      <label for="sucursal">Sucursal</label>
-      <select id="sucursal">
-        <option value="Mall Plaza Oeste">Mall Plaza Oeste</option>
-        <option value="Mall Plaza Norte">Mall Plaza Norte</option>
-        <option value="Restaurant Huechuraba">Restaurant Hanoi Huechuraba</option>
-      </select>
-    </div>
     <div class="row">
       <div class="field"><label for="diaSemana">Día</label><input id="diaSemana" type="text" /></div>
       <div class="field"><label for="fecha">Fecha</label><input id="fecha" type="text" /></div>
@@ -268,17 +361,23 @@
     <div class="subtotal"><span>(B) Total Compras &amp; Pagos</span><strong id="lblTotalCompras">$0</strong></div>
   </section>
 
-  <!-- 4. Propinas -->
+  <!-- 4. Propinas (Mercado Pago 1 y 2 + Tótem/Transbank + Efectivo) -->
   <section class="card">
     <h2 class="card-title">PROPINAS</h2>
-    <div class="row-3">
+    <div class="row">
       <div class="field">
-        <label for="propinaMp">MP</label>
-        <div class="input-prefix"><span>$</span><input id="propinaMp" class="num-input" inputmode="numeric" placeholder="0" /></div>
+        <label for="propinaMp1">Mercado Pago 1</label>
+        <div class="input-prefix"><span>$</span><input id="propinaMp1" class="num-input" inputmode="numeric" placeholder="0" /></div>
       </div>
       <div class="field">
-        <label for="propinaTotem" id="lblPropinaCentro">Tótem</label>
-        <div class="input-prefix"><span>$</span><input id="propinaTotem" class="num-input" inputmode="numeric" placeholder="0" /></div>
+        <label for="propinaMp2">Mercado Pago 2</label>
+        <div class="input-prefix"><span>$</span><input id="propinaMp2" class="num-input" inputmode="numeric" placeholder="0" /></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="propinaCentro" id="lblPropinaCentro">Tótem</label>
+        <div class="input-prefix"><span>$</span><input id="propinaCentro" class="num-input" inputmode="numeric" placeholder="0" /></div>
       </div>
       <div class="field">
         <label for="propinaEfectivo">Efectivo</label>
@@ -373,13 +472,15 @@
   // === PEGA AQUÍ TU URL DE GOOGLE APPS SCRIPT (termina en /exec) ===
   const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyQMvWkfeuKiGsybNP27rrqT1ugnzHEkXhn1Ue_xFeg4pKgS5s2eaHgn6gi8ttkwNqv/exec";
 
-  const STORAGE_KEY = "hanoi_cierre_web_v3";
+  const STORAGE_PREFIX = "hanoi_cierre_web_v31_";
+  const SUCURSALES = ["Mall Plaza Oeste", "Mall Plaza Norte", "Restaurant Huechuraba"];
   const DENOMS = [20000, 10000, 5000, 2000, 1000, 500, 100, 50, 10];
   const NUM_IDS = [
     "ordenes", "ventaDelDia", "ordenesTotem", "ventaTotem",
     "mercadoPago1", "mercadoPago2", "getnetTotem", "colacion",
     "transbank", "uberEats", "justo", "pedidosYa", "amipass", "transferencia",
-    "efectivoRealCaja", "propinaMp", "propinaTotem", "propinaEfectivo",
+    "efectivoRealCaja",
+    "propinaMp1", "propinaMp2", "propinaCentro", "propinaEfectivo",
     "montoInicialCaja", "efectivoFinalSobre"
   ];
   const TEXT_IDS = ["diaSemana", "fecha", "explicacionDiferencia", "responsable"];
@@ -389,6 +490,7 @@
   const fmt = (n) => Number(n || 0).toLocaleString("es-CL");
   const clp = (n) => "$" + fmt(n);
 
+  let sucursalActual = "";
   let arqueo = {};
   DENOMS.forEach((d) => { arqueo[d] = 0; });
   let gastos = [{ concepto: "", monto: 0 }];
@@ -396,7 +498,10 @@
   let logoBase64 = "";
   let toastTimer = null;
 
-  // Helpers de UI
+  function storageKey(suc) {
+    return STORAGE_PREFIX + suc;
+  }
+
   function showToast(msg) {
     const el = $("toast");
     el.textContent = msg;
@@ -432,8 +537,61 @@
     return esRestaurant(val) ? "Restaurant Hanoi Huechuraba" : val;
   }
 
+  // Navegación entre pantalla inicial de sucursal y formulario
+  function actualizarIndicadoresBorrador() {
+    SUCURSALES.forEach((suc) => {
+      const badge = document.querySelector(`[data-draft="${suc}"]`);
+      if (!badge) return;
+      let tieneDatos = false;
+      try {
+        const raw = localStorage.getItem(storageKey(suc));
+        if (raw) {
+          const d = JSON.parse(raw);
+          tieneDatos = (d.ventaDelDia > 0 || d.ventaTotem > 0 || d.mercadoPago1 > 0 || d.efectivoRealCaja > 0 || (d.responsable || "").trim() !== "");
+        }
+      } catch (e) {}
+      badge.hidden = !tieneDatos;
+    });
+  }
+
+  function mostrarSelectorSucursal() {
+    if (sucursalActual) guardarBorrador();
+    actualizarIndicadoresBorrador();
+    $("pantallaFormulario").hidden = true;
+    $("headerActions").hidden = true;
+    $("pantallaSelector").hidden = false;
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function abrirSucursal(suc) {
+    sucursalActual = suc;
+    limpiarCamposEnMemoria();
+    cargarBorrador(suc);
+    actualizarVistaSucursal();
+    renderGastos();
+    recalcular();
+
+    $("pantallaSelector").hidden = true;
+    $("pantallaFormulario").hidden = false;
+    $("headerActions").hidden = false;
+    $("errorMsg").hidden = true;
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function limpiarCamposEnMemoria() {
+    DENOMS.forEach((d) => { arqueo[d] = 0; });
+    gastos = [{ concepto: "", monto: 0 }];
+    limpiarFirma();
+    NUM_IDS.forEach((id) => { $(id).value = ""; });
+    TEXT_IDS.forEach((id) => { $(id).value = ""; });
+  }
+
   function actualizarVistaSucursal() {
-    const isRest = esRestaurant($("sucursal").value);
+    const isRest = esRestaurant(sucursalActual);
+
+    $("bannerSucursal").classList.toggle("rest", isRest);
+    $("lblTipoLocal").textContent = isRest ? "RESTAURANT" : "LOCAL MALL";
+    $("lblSucursalActiva").textContent = nombreVisible(sucursalActual);
 
     $("bloqueTotemDatos").hidden = isRest;
     $("bloqueMediosMall").hidden = isRest;
@@ -447,7 +605,7 @@
 
   // Estado y cálculos
   function obtenerEstado() {
-    const sucursal = $("sucursal").value;
+    const sucursal = sucursalActual || "Mall Plaza Oeste";
     const isRest = esRestaurant(sucursal);
 
     const ordenes = getNum("ordenes");
@@ -467,9 +625,11 @@
     const transferencia = isRest ? getNum("transferencia") : 0;
     const efectivoRealCaja = getNum("efectivoRealCaja");
 
-    const propinaMp = getNum("propinaMp");
-    const propinaTotem = getNum("propinaTotem");
+    const propinaMp1 = getNum("propinaMp1");
+    const propinaMp2 = getNum("propinaMp2");
+    const propinaCentro = getNum("propinaCentro");
     const propinaEfectivo = getNum("propinaEfectivo");
+
     const montoInicialCaja = getNum("montoInicialCaja");
     const efectivoFinalSobre = getNum("efectivoFinalSobre");
 
@@ -480,7 +640,7 @@
       : (mercadoPago1 + mercadoPago2 + getnetTotem + colacion + pedidosYa + efectivoRealCaja);
 
     const totalComprasPagos = gastos.reduce((acc, g) => acc + (parseInt(g.monto, 10) || 0), 0);
-    const totalPropinas = propinaMp + propinaTotem + propinaEfectivo;
+    const totalPropinas = propinaMp1 + propinaMp2 + propinaCentro + propinaEfectivo;
     const cuadratura = (totalMediosPago + totalComprasPagos) - (totalPropinas + montoInicialCaja);
     const diferencia = cuadratura - totalVentaDelDia;
     const saldoEfectivoQueda = Math.max(0, efectivoRealCaja - efectivoFinalSobre);
@@ -497,7 +657,7 @@
       mercadoPago1, mercadoPago2, getnetTotem, colacion,
       transbank, uberEats, justo, pedidosYa, amipass, transferencia,
       efectivoRealCaja, totalMediosPago, totalComprasPagos, totalPropinas,
-      propinaMp, propinaTotem, propinaEfectivo,
+      propinaMp1, propinaMp2, propinaCentro, propinaEfectivo,
       montoInicialCaja, efectivoFinalSobre, cuadratura, diferencia, saldoEfectivoQueda,
       explicacionDiferencia: $("explicacionDiferencia").value.trim(),
       responsable: $("responsable").value.trim()
@@ -522,7 +682,7 @@
     guardarBorrador();
   }
 
-  // Gastos dinámicos (sin atributos inline)
+  // Gastos dinámicos
   function renderGastos() {
     const cont = $("listaGastos");
     cont.innerHTML = "";
@@ -703,7 +863,7 @@
     }
   }
 
-  // Logo optimizado en Base64 para marca de agua liviana
+  // Logo optimizado en Base64 para marca de agua
   function prepararLogo() {
     const img = $("logoImg");
     const convertir = () => {
@@ -719,7 +879,7 @@
     else img.addEventListener("load", convertir);
   }
 
-  // Validación y modal de confirmación
+  // Validación y confirmación
   function validarYConfirmar() {
     const s = obtenerEstado();
     const err = $("errorMsg");
@@ -737,11 +897,15 @@
 
     const signo = s.diferencia > 0 ? "+" : "";
     const colorDif = s.diferencia === 0 ? "var(--teal)" : "var(--error)";
+    const colorSuc = s.isRest ? "var(--purple)" : "var(--teal)";
     $("resumenConfirmar").innerHTML = `
-      <div><strong>Sucursal:</strong> ${s.sucursalVisible}</div>
+      <div style="background:${s.isRest ? 'var(--purple-soft)' : 'var(--teal-soft)'}; color:${colorSuc}; padding:8px 10px; border-radius:8px; font-weight:700; margin-bottom:6px;">
+        Sucursal: ${s.sucursalVisible}
+      </div>
       <div><strong>Órdenes Totales:</strong> ${fmt(s.totalOrdenes)}</div>
       <div><strong>Venta Total del Día:</strong> ${clp(s.totalVentaDelDia)}</div>
       <div><strong>(A + B) - (C + D):</strong> ${clp(s.cuadratura)}</div>
+      <div><strong>Total Propinas (C):</strong> ${clp(s.totalPropinas)}</div>
       <div><strong>Efectivo Sobre:</strong> ${clp(s.efectivoFinalSobre)}</div>
       <div style="color:${colorDif}; font-weight:700;">Diferencia: ${signo}${clp(s.diferencia)}</div>
       <div><strong>Responsable:</strong> ${s.responsable}</div>
@@ -749,7 +913,7 @@
     $("modalConfirmar").hidden = false;
   }
 
-  // Generación de PDF + Drive/Sheets + WhatsApp
+  // Generación de PDF + Respaldo + WhatsApp
   async function ejecutarCierre() {
     $("modalConfirmar").hidden = true;
     if (!window.jspdf || !window.jspdf.jsPDF) {
@@ -767,7 +931,7 @@
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ unit: "pt", format: "a4" });
 
-      // 1. Marca de agua centrada translúcida
+      // 1. Marca de agua translúcida
       if (logoBase64) {
         doc.saveGraphicsState();
         doc.setGState(new doc.GState({ opacity: 0.1 }));
@@ -777,15 +941,15 @@
 
       const leftX = 45;
       const rightX = 550;
-      const rowStep = s.isRest ? 16 : 18;
-      let y = 42;
+      const rowStep = s.isRest ? 15.5 : 17.5;
+      let y = 40;
 
       const drawRow = (label, value, bold = false, shaded = false) => {
         if (shaded) {
           doc.saveGraphicsState();
           doc.setGState(new doc.GState({ opacity: 0.72 }));
           doc.setFillColor(230, 244, 243);
-          doc.rect(leftX, y - 11, rightX - leftX, 16, "F");
+          doc.rect(leftX, y - 10.5, rightX - leftX, 15.5, "F");
           doc.restoreGraphicsState();
         }
         doc.setFont("helvetica", bold ? "bold" : "normal");
@@ -799,7 +963,7 @@
 
       const drawDivider = () => {
         doc.setDrawColor(209, 213, 219);
-        doc.line(leftX, y - 6, rightX, y - 6);
+        doc.line(leftX, y - 5.5, rightX, y - 5.5);
         y += 5;
       };
 
@@ -825,7 +989,7 @@
       doc.setTextColor(255, 255, 255);
       doc.text(s.sucursalVisible.toUpperCase(), leftX + 8, y + 13.5);
       doc.text(tipoLocal, rightX - 8, y + 13.5, { align: "right" });
-      y += 32;
+      y += 31;
 
       // Fecha y ventas
       doc.setFont("helvetica", "normal");
@@ -834,14 +998,14 @@
       doc.text(`Fecha: ${s.diaSemana} ${s.fecha}`, leftX, y);
       if (s.isRest) {
         doc.text(`Órdenes: ${fmt(s.totalOrdenes)}`, rightX, y, { align: "right" });
-        y += 16;
+        y += 15;
       } else {
         doc.text(`Órdenes Totales: ${fmt(s.totalOrdenes)} (Caja: ${fmt(s.ordenes)} | Tótem: ${fmt(s.ordenesTotem)})`, rightX, y, { align: "right" });
         y += 14;
         doc.setFontSize(8.5);
         doc.setTextColor(85, 85, 85);
         doc.text(`Venta Caja: ${clp(s.ventaDelDia)}  |  Venta Tótem: ${clp(s.ventaTotem)}`, leftX, y);
-        y += 15;
+        y += 14;
       }
 
       drawRow(s.isRest ? "VENTA DEL DÍA" : "VENTA TOTAL DEL DÍA", clp(s.totalVentaDelDia), true, true);
@@ -898,14 +1062,15 @@
       drawRow("(B) TOTAL COMPRAS & PAGOS", clp(s.totalComprasPagos), true, true);
       drawDivider();
 
-      // Propinas
+      // Propinas (Mercado Pago 1 y 2 + Tótem/Transbank + Efectivo)
       doc.setFont("helvetica", "bold");
       doc.setFontSize(10);
       doc.setTextColor(123, 66, 212);
       doc.text("PROPINAS", leftX, y);
       y += 14;
       const lblPropCentro = s.isRest ? "Transbank" : "Tótem";
-      drawRow(`MP: ${clp(s.propinaMp)}  |  ${lblPropCentro}: ${clp(s.propinaTotem)}  |  Efectivo: ${clp(s.propinaEfectivo)}`, "");
+      drawRow(`Mercado Pago 1: ${clp(s.propinaMp1)}   |   Mercado Pago 2: ${clp(s.propinaMp2)}`, "");
+      drawRow(`${lblPropCentro}: ${clp(s.propinaCentro)}   |   Efectivo: ${clp(s.propinaEfectivo)}`, "");
       drawRow("(C) TOTAL PROPINAS", clp(s.totalPropinas), true, true);
       drawDivider();
 
@@ -979,6 +1144,10 @@
             totalMediosPago: s.totalMediosPago,
             totalComprasPagos: s.totalComprasPagos,
             totalPropinas: s.totalPropinas,
+            propinaMp1: s.propinaMp1,
+            propinaMp2: s.propinaMp2,
+            propinaTotem: s.propinaCentro,
+            propinaEfectivo: s.propinaEfectivo,
             montoInicialCaja: s.montoInicialCaja,
             cuadratura: s.cuadratura,
             diferencia: s.diferencia,
@@ -1023,23 +1192,23 @@
     }
   }
 
-  // Persistencia local segura
+  // Persistencia local independiente por sucursal
   function guardarBorrador() {
+    if (!sucursalActual) return;
     try {
-      const data = { sucursal: $("sucursal").value, gastos, arqueo };
+      const data = { sucursal: sucursalActual, gastos, arqueo };
       NUM_IDS.forEach((id) => { data[id] = getNum(id); });
       TEXT_IDS.forEach((id) => { data[id] = $(id).value; });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem(storageKey(sucursalActual), JSON.stringify(data));
     } catch (e) {}
   }
 
-  function cargarBorrador() {
+  function cargarBorrador(suc) {
     const hoy = getHoyChile();
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(storageKey(suc));
       if (raw) {
         const d = JSON.parse(raw);
-        if (d.sucursal) $("sucursal").value = d.sucursal;
         NUM_IDS.forEach((id) => setNumInput(id, d[id] || 0));
         TEXT_IDS.forEach((id) => { $(id).value = d[id] || ""; });
         if (Array.isArray(d.gastos) && d.gastos.length) gastos = d.gastos;
@@ -1048,7 +1217,7 @@
         }
       }
     } catch (e) {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(storageKey(suc));
     }
 
     if (!$("fecha").value.trim()) $("fecha").value = hoy.fecha;
@@ -1056,22 +1225,14 @@
   }
 
   function reiniciarCierre() {
-    if (!confirm("¿Iniciar un nuevo cierre en blanco?")) return;
-    const sucActual = $("sucursal").value;
-    localStorage.removeItem(STORAGE_KEY);
-    DENOMS.forEach((d) => { arqueo[d] = 0; });
-    gastos = [{ concepto: "", monto: 0 }];
-    limpiarFirma();
-
-    NUM_IDS.forEach((id) => { $(id).value = ""; });
-    TEXT_IDS.forEach((id) => { $(id).value = ""; });
-    $("sucursal").value = sucActual;
+    if (!confirm(`¿Iniciar un nuevo cierre en blanco para ${nombreVisible(sucursalActual)}?`)) return;
+    localStorage.removeItem(storageKey(sucursalActual));
+    limpiarCamposEnMemoria();
     const hoy = getHoyChile();
     $("fecha").value = hoy.fecha;
     $("diaSemana").value = hoy.dia;
     $("errorMsg").hidden = true;
 
-    actualizarVistaSucursal();
     renderGastos();
     recalcular();
     showToast("Nuevo cierre listo");
@@ -1086,10 +1247,15 @@
     prepararLogo();
     initFirma();
 
-    $("sucursal").addEventListener("change", () => {
-      actualizarVistaSucursal();
-      recalcular();
+    document.querySelectorAll(".branch-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        abrirSucursal(btn.dataset.sucursal);
+      });
     });
+
+    $("btnCambiarLocal").addEventListener("click", mostrarSelectorSucursal);
+    $("btnHeaderCambiar").addEventListener("click", mostrarSelectorSucursal);
+    $("btnNuevo").addEventListener("click", reiniciarCierre);
 
     NUM_IDS.forEach((id) => {
       const el = $(id);
@@ -1104,7 +1270,6 @@
       $(id).addEventListener("input", guardarBorrador);
     });
 
-    $("btnNuevo").addEventListener("click", reiniciarCierre);
     $("btnAgregarGasto").addEventListener("click", () => {
       gastos.push({ concepto: "", monto: 0 });
       renderGastos();
@@ -1130,10 +1295,7 @@
     $("btnConfirmarRevisar").addEventListener("click", () => { $("modalConfirmar").hidden = true; });
     $("btnConfirmarEnviar").addEventListener("click", ejecutarCierre);
 
-    cargarBorrador();
-    actualizarVistaSucursal();
-    renderGastos();
-    recalcular();
+    mostrarSelectorSucursal();
   }
 
   if (document.readyState === "loading") {
